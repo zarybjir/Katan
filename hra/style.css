@@ -400,3 +400,5 @@ body:has(.modal) #fx .fly:not(.demo) { visibility: hidden; }
 #pirates img { width: 34px; height: auto; }
 .box .btn img.cech { width: 40px; height: 40px; flex: none; margin-right: 6px; }
 .box .btn:has(img.cech) { display: flex; align-items: center; text-align: left; }
+.btn.act.roll2 { grid-column: span 2; } #actions.ext > .roll2 { grid-column: span 10; }
+#actions.ext:has(.roll2) > #a-menu { grid-column: span 5; }
