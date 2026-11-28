@@ -64,11 +64,14 @@ export function createBoard(cv, onPick) {
   waiting.add(B);
   let dpr = 1, W = 0, H = 0, raf = 0;
 
-  B.resize = () => {
+  const size = () => {
     const r = cv.getBoundingClientRect();
     dpr = Math.min(2, globalThis.devicePixelRatio || 1);
     W = r.width; H = r.height;
     cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+  };
+  B.resize = () => {
+    size();
     // kamera se sama nemění: vystředí se jen poprvé (nebo na pokyn hráče přes B.fit)
     if (B.g && !B.fitted) B.fit();
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
@@ -99,12 +102,13 @@ export function createBoard(cv, onPick) {
     else if (type === 'e') { x = (g.V[g.E[id].a].x + g.V[g.E[id].b].x) / 2; y = (g.V[g.E[id].a].y + g.V[g.E[id].b].y) / 2; }
     else ({ x, y } = hexXY(B.v.map.hexes[id].q, B.v.map.hexes[id].r));
     const r = cv.getBoundingClientRect();
-    return { x: r.left + (x - B.cam.x) * B.cam.k + W / 2, y: r.top + (y - B.cam.y) * B.cam.k + H / 2 };
+    return { x: r.left + ((x - B.cam.x) * B.cam.k + W / 2) * (r.width / (W || 1)), y: r.top + ((y - B.cam.y) * B.cam.k + H / 2) * (r.height / (H || 1)) };
   };
   const toWorld = (px, py) => ({ x: (px - W / 2) / B.cam.k + B.cam.x, y: (py - H / 2) / B.cam.k + B.cam.y });
 
   // ---------- kreslení ----------
   function paint() {
+    { const r = cv.getBoundingClientRect(); if (r.width && (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5)) size(); } // rozměr se změnil bez ohlášení
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     const v = B.v, g = B.g;
@@ -314,7 +318,13 @@ export function createBoard(cv, onPick) {
   const SLOP = 16, pts = new Map();
   let start = null, panning = false, pinch = 0;
   // poloha prstu vůči canvasu z clientX/Y (offsetX se v některých WebView počítá jinak)
-  const at = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  // přepočet i na skutečnou velikost canvasu na obrazovce: když se rozměr změnil a překreslení ho ještě
+  // nezachytilo, kresba je roztažená a bez přepočtu by dotyk dál od středu mapy padl vedle
+  const at = e => {
+    const r = cv.getBoundingClientRect();
+    if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) B.draw();
+    return { x: (e.clientX - r.left) * (W / (r.width || 1)), y: (e.clientY - r.top) * (H / (r.height || 1)) };
+  };
   cv.addEventListener('pointerdown', e => {
     const o = at(e);
     if (e.isPrimary) pts.clear(); // první prst: zapomenout ztracené dotyky z dřívějška
