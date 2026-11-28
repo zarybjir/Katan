@@ -56,7 +56,7 @@ export function tradeDialog(v, act) {
     go.onclick = () => { m.close(); act({ t: 'offer', give: { ...pg.val }, want: { ...pw.val } }); };
     body.append(h('h3', null, 'Nabídka hráčům'), h('p', { class: 'dim' }, 'Nabízí se'), pg.el, h('p', { class: 'dim' }, 'Požaduje se'), pw.el, go);
   }
-  const m = modal('Obchod', body);
+  const m = modal('Obchod', body, { cls: 'trade' });
   return m;
 }
 

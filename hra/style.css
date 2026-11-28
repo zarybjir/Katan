@@ -402,3 +402,18 @@ body:has(.modal) #fx .fly:not(.demo) { visibility: hidden; }
 .box .btn:has(img.cech) { display: flex; align-items: center; text-align: left; }
 .btn.act.roll2 { grid-column: span 2; } #actions.ext > .roll2 { grid-column: span 10; }
 #actions.ext:has(.roll2) > #a-menu { grid-column: span 5; }
+/* dialog obchodu: úsporné rozložení, aby se vešel na výšku bez posouvání */
+.modal.trade { padding: 6px; }
+.modal.trade .box { border-width: 18px; border-image-width: 20px; padding: 4px 8px; gap: 6px; max-height: 98%; }
+.modal.trade h2 { font-size: 20px; margin: 0; padding-bottom: 2px; }
+.modal.trade h3 { font-size: 16px; margin: 2px 0 0; }
+.modal.trade .col { gap: 5px; }
+.modal.trade p.dim { margin: 0; font-size: 13px; }
+.modal.trade .row > .res, .modal.trade .picker .res { min-height: 40px; padding: 2px; }
+.modal.trade .row > .res .ico, .modal.trade .picker .res .ico { width: 24px !important; height: 24px !important; }
+.modal.trade .res b { font-size: 15px; }
+.modal.trade .minus { min-height: 26px; font-size: 16px; padding: 0; }
+.modal.trade .pick { gap: 2px; }
+.modal.trade .btn:not(.res):not(.minus) { min-height: 42px; padding: 4px 12px; }
+.modal.trade .mine-res { padding: 2px 6px; }
+.modal.trade .mine-res .ico { width: 20px !important; height: 20px !important; }
