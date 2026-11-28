@@ -115,6 +115,7 @@ export function createBoard(cv, onPick) {
     if (!v) return;
     const k = B.cam.k * dpr;
     ctx.setTransform(k, 0, 0, k, cv.width / 2 - B.cam.x * k, cv.height / 2 - B.cam.y * k);
+    B.mat = ctx.getTransform(); // přesně ta transformace, kterou se kreslí dílky; podle ní se vyhodnocuje dotyk
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     const path = i => { ctx.beginPath(); g.hv[i].forEach((id, j) => { const p = g.V[id]; j ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); };
     // pobřeží se nekreslí: dílky leží přímo v moři (lem ani kameny zadavatel nechce)
@@ -330,7 +331,7 @@ export function createBoard(cv, onPick) {
     if (e.isPrimary) pts.clear(); // první prst: zapomenout ztracené dotyky z dřívějška
     try { cv.setPointerCapture(e.pointerId); } catch {}
     pts.set(e.pointerId, { x: o.x, y: o.y });
-    if (pts.size === 1) { start = { x: o.x, y: o.y }; panning = false; }
+    if (pts.size === 1) { start = { x: o.x, y: o.y, cx: e.clientX, cy: e.clientY }; panning = false; }
     else { start = null; pinch = 0; } // druhý prst = zoom, klepnutí se už nevyhodnotí
   });
   cv.addEventListener('pointermove', e => {
@@ -350,7 +351,7 @@ export function createBoard(cv, onPick) {
   const up = e => {
     const had = pts.delete(e.pointerId);
     if (!pts.size) pinch = 0;
-    if (had && e.type === 'pointerup' && !panning && start && !pts.size) tap(start.x, start.y);
+    if (had && e.type === 'pointerup' && !panning && start && !pts.size) tap(start.cx, start.cy);
     if (!pts.size) start = null;
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
@@ -360,10 +361,13 @@ export function createBoard(cv, onPick) {
     B.cam.k = k; B.cam.x = w.x - (px - W / 2) / k; B.cam.y = w.y - (py - H / 2) / k; B.moved = true; B.draw();
   }
   // klepnutí: nejbližší nabízené místo v dosahu (zásahová plocha je větší než kresba)
-  function tap(px, py) {
+  // dotyk se převede do souřadnic mapy obrácenou transformací posledního kreslení, přepočtenou na
+  // skutečnou velikost canvasu na obrazovce – vybrané místo je tak vždy to, které je pod prstem nakreslené
+  function tap(cx, cy) {
     const t = B.targets, g = B.g;
-    if (!t || !g) return;
-    const w = toWorld(px, py), reach = Math.max(0.42, 30 / B.cam.k);
+    if (!t || !g || !B.mat) return;
+    const r = cv.getBoundingClientRect();
+    const w = B.mat.inverse().transformPoint(new DOMPoint((cx - r.left) * cv.width / (r.width || 1), (cy - r.top) * cv.height / (r.height || 1))), reach = Math.max(0.42, 30 / B.cam.k);
     let best = null, bd = reach;
     for (const id of t.v || []) { const d = Math.hypot(g.V[id].x - w.x, g.V[id].y - w.y); if (d < bd) { bd = d; best = { type: 'v', id }; } }
     for (const id of t.e || []) { const e = g.E[id], d = Math.hypot((g.V[e.a].x + g.V[e.b].x) / 2 - w.x, (g.V[e.a].y + g.V[e.b].y) / 2 - w.y); if (d < bd) { bd = d; best = { type: 'e', id }; } }
