@@ -26,7 +26,7 @@ function tinted(name, color) {
 }
 // samostatné obrázky (bouře); načtou se jednou, do té doby se kreslí náhradní tvar
 // obrázky jednoduchého vzhledu (ostatní – lávky, lodičky, spáry – se v něm nekreslí obrázkem)
-const FLAT = { 'fig-osada': 'f-osada', 'fig-mesto': 'f-mesto', 'fig-cesta': 'f-cesta', boure: 'f-boure', 'vez-1': 'f-vez-1', 'vez-2': 'f-vez-2' };
+const FLAT = { 'fig-osada': 'f-osada', 'fig-mesto': 'f-mesto', 'fig-cesta': 'f-cesta', boure: 'f-hlidka', 'vez-1': 'f-vez-1', 'vez-2': 'f-vez-2' };
 const FLAT_GFX = { forest: ['f-les'], pasture: ['f-pastvina'], field: ['f-pole'], claypit: ['f-hliniste'], quarry: ['f-skaly'], waste: ['f-pustina'] };
 function sprite(name, ext = 'webp') {
   if (theme.flat && !name.startsWith('cech-')) { name = FLAT[name] || (name.startsWith('res-') ? 'f-' + name : null); if (!name) return null; } // jednoduchý vzhled: vlastní sada f-*, ostatní se kreslí tvarem
@@ -158,7 +158,8 @@ export function createBoard(cv, onPick, onStray) {
     // bouře
     if (v.storm >= 0) {
       const hx = v.map.hexes[v.storm], c = hexXY(hx.q, hx.r), st = sprite('boure');
-      if (st) ctx.drawImage(st, c.x - 0.42, c.y - 0.62, 0.84, 0.84); else cloud(c.x, c.y + 0.05);
+      if (st && theme.flat) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 0.1 * B.cam.k * dpr; ctx.shadowOffsetY = 0.04 * B.cam.k * dpr; ctx.drawImage(st, c.x - 0.62, c.y - 1.0, 1.24, 1.24); ctx.restore(); } // figurka hlídky stojí na dílku
+      else if (st) ctx.drawImage(st, c.x - 0.42, c.y - 0.62, 0.84, 0.84); else cloud(c.x, c.y + 0.05);
     }
     // cesty
     for (const e of Object.keys(v.roads)) {

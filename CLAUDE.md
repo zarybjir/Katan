@@ -283,7 +283,7 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
   obrázky `drevo-*.jpg`, `btn-*.webp`, `more.jpg`, `banka.webp` zůstávají v repu, ale nepoužívají se.
 - Druhý, **jednoduchý vzhled** (přepínač „Vzhled“ v hlavní nabídce, `so-set.theme = 'flat'`, `theme.flat` v `icons.js`,
   třída `body.flat`): vlastní sada plochých obrázků `gfx/f-*` (krajiny `f-les…`, žetony `f-res-*`, `f-obj-*`, figurky `f-osada`, `f-mesto`,
-  `f-vez-1/2`, `f-cesta`, `f-boure`, `f-pirati`, karty `f-karta-*`, rám `f-karta-ram`, vzor panelů `f-vzor`);
+  `f-vez-1/2`, `f-cesta`, `f-hlidka` (figurka hlídky na dílku), `f-pirati`, karty `f-karta-*`, rám `f-karta-ram`, vzor panelů `f-vzor`);
   přemapování je ve `FLAT`/`FLAT_GFX` v `board.js` a předponou `f-` v `icons.js`/`trade.js`. Lávky a lodičky se
   kreslí tvarem. Lišty, tlačítka, formuláře a dialogy kreslí CSS (blok `body.flat` ve `style.css`).
   Žetony se zeleným podkladem se klíčují vzdáleností od barvy pozadí, ne podle zeleného nádechu. Moře zůstává stejné. Každou změnu vzhledu zkontroluj v obou režimech.

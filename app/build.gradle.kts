@@ -11,8 +11,8 @@ android {
         applicationId = "cz.souostrovi.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 118
-        versionName = "1.18"
+        versionCode = 119
+        versionName = "1.19"
     }
 
     // Podepisování release buildu: hodnoty z proměnných prostředí (GitHub Actions).
