@@ -1,6 +1,6 @@
 // Tabulky hry. Čísla se ladí tady, ne v kódu.
 export const NAME = 'Osadníci';
-export const PROTO = 14;
+export const PROTO = 15;
 
 // ---------- suroviny a dílky ----------
 export const RES = ['wood', 'stone', 'grain', 'sheep', 'brick'];
@@ -62,7 +62,8 @@ export const PIPS = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12
 // ---------- pravidla ----------
 export const RULES = {
   target: 10,        // výchozí cílový počet bodů
-  discardOver: 8,    // při bouři odhazuje, kdo má víc karet
+  discardOver: 8,    // při hlídce (7) odhazuje, kdo má víc karet
+  stormFrom: 4,      // 7 přivolá hlídku až od tohoto kola, dřív nic nedělá
   bankRate: 4, portRate: 3, portResRate: 2,
   longMin: 5, longPts: 2,     // nejdelší cesta
   guardMin: 3, guardPts: 2,   // nejvíc zahraných hlídek
@@ -71,7 +72,7 @@ export const RULES = {
 export const bankSize = n => 14 + 3 * n; // karet každé suroviny v bance
 export const CARDS = { guard: 'hlídka', roads: 'stavitelé', supply: 'zásoby', point: 'objev' };
 export const CARD_TEXT = {
-  guard: 'Přesune bouři a vezme kartu sousedovi.',
+  guard: 'Přesune hlídku a vezme kartu sousedovi.',
   roads: 'Dvě cesty zdarma.',
   supply: 'Dvě suroviny z banky podle výběru.',
   point: 'Jeden vítězný bod. Nezahrává se.',

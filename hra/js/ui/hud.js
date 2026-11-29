@@ -1,10 +1,11 @@
 // Herní obrazovka: hráči, mapa, ruka, tlačítka akcí, deník.
 import { theme } from './icons.js';
+import { describe } from './text.js';
 import { h, clear, modal, closeModals, toast, pc, dot, setColors } from './dom.js';
 import { createBoard } from './board.js';
 import { icon, resIcons } from './icons.js';
 import { pirateBadge, guardDialog, guildPick, sayExt, EXT_KIND, EXT_COST } from '../ext/straze-ui.js'; // rozšíření
-import { dice, deal, bankFlow, between, banner, cardShow, expand, sources, animDialog, setSpeed, after, setFlyHook, PIPS, FLY, GAP, DICE_ROLL } from './anim.js';
+import { dice, deal, bankFlow, between, banner, cardShow, expand, sources, animDialog, setSpeed, after, setFlyHook, notice, PIPS, FLY, GAP, DICE_ROLL } from './anim.js';
 import { sfx, snd } from './sound.js';
 import { resTile, tradeDialog, respondDialog, offerDialog, discardDialog, cardsDialog } from './trade.js';
 import { fmtRes } from './text.js';
@@ -48,11 +49,11 @@ export function createGame(root, S) {
     if (t.type === 'h') {
       const c = L.filter(a => a.t === 'storm' && a.hex === t.id);
       if (!c.length) return;
-      if (c[0].from === null) return act(c[0]); // u dílku nikdo s kartami není
-      // výběr, komu vzít kartu – i když je kandidát jen jeden
-      const m = modal('Bouře: komu vzít kartu', h('div', { class: 'col' },
-        h('p', { class: 'dim' }, 'Bouře se přesune na vybraný dílek. Jednomu hráči s budovou u dílku se vezme náhodná karta.'),
-        c.map(a => h('button', { class: 'btn', 'data-from': a.from, onclick: () => { m.close(); act(a); } },
+      // potvrzení přesunu vždy; když je u dílku někdo s kartami, zároveň výběr, komu vzít kartu
+      const none = c[0].from === null;
+      const m = modal(none ? 'Hlídka: přesun' : 'Hlídka: komu vzít kartu', h('div', { class: 'col' },
+        h('p', { class: 'dim' }, none ? 'Hlídka se přesune na vybraný dílek. U dílku není nikdo, komu by šlo vzít kartu.' : 'Hlídka se přesune na vybraný dílek. Jednomu hráči s budovou u dílku se vezme náhodná karta.'),
+        none ? h('button', { class: 'btn', id: 'storm-ok', onclick: () => { m.close(); act(c[0]); } }, 'Přesunout sem') : c.map(a => h('button', { class: 'btn', 'data-from': a.from, onclick: () => { m.close(); act(a); } },
           `${v.players[a.from].name} (karet: ${v.players[a.from].handN})`)),
         h('button', { class: 'btn ghost', onclick: () => m.close() }, 'Jiný dílek')), { key: 'storm' });
       return;
@@ -115,14 +116,14 @@ export function createGame(root, S) {
     const nm = v.players[v.turn].name;
     let hint;
     if (v.phase === 'end') hint = `Hra skončila. Vítězí ${v.players[v.winner].name}.`;
-    else if (!L.length) hint = v.phase === 'discard' ? 'Čeká se na odhození karet.' : v.trade ? 'Probíhá nabídka obchodu.' : `Na tahu: ${nm}` + (v.phase === 'setup' ? ' (rozmístění)' : v.phase === 'storm' ? ' (přesun bouře)' : '');
+    else if (!L.length) hint = v.phase === 'discard' ? 'Čeká se na odhození karet.' : v.trade ? 'Probíhá nabídka obchodu.' : `Na tahu: ${nm}` + (v.phase === 'setup' ? ' (rozmístění)' : v.phase === 'storm' ? ' (přesun hlídky)' : '');
     else if (v.phase === 'setup') {
       const two = v.setup.i >= v.players.length; // druhé kolo jde v opačném pořadí a dává suroviny
       hint = `Rozmístění, ${two ? '2' : '1'}. kolo: ` + (L[0].kind === 'settle' ? 'výběr místa pro osadu' + (two ? ' (dá suroviny z okolních dílků)' : '') : 'cesta k osadě');
     }
     else if (L[0].t === 'roll') hint = L.some(a => a.t === 'play') ? 'Tah začíná hodem kostkami. Hlídku lze zahrát už před hodem.' : 'Tah začíná hodem kostkami.';
-    else if (L[0].t === 'storm') hint = 'Bouře: výběr dílku, kam se přesune';
-    else if (L[0].t === 'discard') hint = 'Bouře: odhození karet';
+    else if (L[0].t === 'storm') hint = 'Hlídka: výběr dílku, kam se přesune';
+    else if (L[0].t === 'discard') hint = 'Hlídka: odhození karet';
     else if (free) hint = `Stavba cesty zdarma (zbývá ${v.freeRoads})`;
     else if (mode) hint = `Výběr místa: ${KIND_NAME[mode] || EXT_KIND[mode]}`; // rozšíření
     else if (v.trade) hint = 'Probíhá nabídka obchodu.';
@@ -247,7 +248,7 @@ export function createGame(root, S) {
       ['road', 'settle', 'city', 'card'].map(k => h('p', { class: 'trade-line', title: KIND_NAME[k] }, icon(k, 30), ' = ', resIcons(COST[k], 26))),
       h('p', null, 'Hod kostkami určí číslo. Dílky s tímto číslem dají sousedním osadám jednu surovinu, městům dvě.'),
       h('p', null, `Osada je za 1 bod, město za 2. Nejdelší cesta (od ${RULES.longMin} úseků) a nejvíc zahraných hlídek (od ${RULES.guardMin}) dávají po ${RULES.longPts} bodech.`),
-      h('p', null, `Při součtu 7 přichází bouře: kdo má víc než ${RULES.discardOver} karet, polovinu odhodí. Hráč na tahu bouři přesune; dílek pod bouří nevyrábí.`),
+      h('p', null, `Od ${RULES.stormFrom}. kola při součtu 7 vyráží hlídka: kdo má víc než ${RULES.discardOver} karet, polovinu odhodí. Hráč na tahu hlídku přesune; dílek s hlídkou nevyrábí. V prvních kolech sedmička nic nedělá.`),
       h('p', null, `Směna s bankou je ${RULES.bankRate}:1, v přístavu ${RULES.portRate}:1 nebo ${RULES.portResRate}:1 za vyznačenou surovinu.`),
       h('p', null, 'Na začátku si každý postupně postaví osadu a k ní cestu. Pak ještě jednou v opačném pořadí; za druhou osadu hráč dostane po jedné surovině z každého sousedního dílku.'),
       h('p', null, 'Osada nesmí stát hned vedle jiné stavby a musí navazovat na vlastní cestu.'),
@@ -278,14 +279,17 @@ export function createGame(root, S) {
       if (a.burn) kinds.forEach((k, i) => bankFlow(el(k), [k], toBank, delay + GAP * i, toBank ? coin : gainS)); // el(k): prvek pro danou surovinu
       else kinds.forEach((k, i) => after(() => (toBank ? coin() : gainS(k)), delay + 120 * i));
     };
+    // volitelně: co dělají soupeři, v krátké bublině
+    if (a.acts) { const names = v.players.map(q => q.name); for (const e of ev) if (e.p !== undefined && e.p !== v.you && !['gain', 'turn', 'respond', 'tradeEnd'].includes(e.e)) { const t = describe(e, names); if (t) notice(t); } }
     for (const e of ev) {
       if (e.e === 'roll') { sum = e.d[0] + e.d[1]; if (a.dice) dice(e.d); sfx.dice(); }
       else if (e.e === 'seven') {
-        after(() => sfx.storm(), a.dice ? DICE_ROLL : 0);
-        later(e.discard && e.discard[v.you] ? `Bouře: odhození ${e.discard[v.you]} karet` : e.p === v.you ? 'Přesun bouře' : `Bouře: přesun – ${nm(e.p)}`);
+        if (e.calm) later(`Sedmička: hlídka vyráží až od ${RULES.stormFrom}. kola`);
+        else { after(() => sfx.storm(), a.dice ? DICE_ROLL : 0);
+        later(e.discard && e.discard[v.you] ? `Hlídka: odhození ${e.discard[v.you]} karet` : e.p === v.you ? 'Přesun hlídky' : `Hlídka: přesun – ${nm(e.p)}`); }
       }
       else if (e.e === 'turn' && v.phase !== 'setup') { if (e.p === v.you) sfx.turn(); later(`Na tahu: ${nm(e.p)}`); }
-      else if (e.e === 'storm' && e.p !== v.you) say(`${nm(e.p)} přesouvá bouři`);
+      else if (e.e === 'storm' && e.p !== v.you) say(`${nm(e.p)} přesouvá hlídku`);
       else if (e.e === 'steal') {
         sfx.steal();
         const k = [e.res || 'cards'];
@@ -304,7 +308,7 @@ export function createGame(root, S) {
       else if (e.e === 'offer' && e.p !== v.you) { sfx.offer(); say(`Nabídka obchodu: ${nm(e.p)}`); }
       else if (sayExt(e, v.players.map(q => q.name))) say(sayExt(e, v.players.map(q => q.name))); // rozšíření
       else if (e.e === 'win') { sfx.win(); say(`Vítězí ${nm(e.p)}`); }
-      else if (e.e === 'play') { sfx.card(); if (e.card === 'supply') fromBank = true; if (a.banner !== false) cardShow(e.card, `${CARDS[e.card]}: ${nm(e.p)}`); if (e.card === 'guard' && e.p === v.you) say('Přesun bouře'); }
+      else if (e.e === 'play') { sfx.card(); if (e.card === 'supply') fromBank = true; if (a.banner !== false) cardShow(e.card, `${CARDS[e.card]}: ${nm(e.p)}`); if (e.card === 'guard' && e.p === v.you) say('Přesun hlídky'); }
       else if (e.e === 'build') { sfx.build(e.kind); if (e.paid) flow(k => target(e.p, k), expand(COST[e.kind] || EXT_COST[e.kind]), true); } // rozšíření: ceny věží
       else if (e.e === 'guild') { sfx.build('city'); flow(k => target(e.p, k), expand(EXT_COST.guild), true); } // rozšíření
       else if (e.e === 'gain' && Object.keys(e.res).length) { if (fromBank) flow(k => target(e.p, k), expand(e.res), false); else gains.push(e); }
@@ -313,7 +317,17 @@ export function createGame(root, S) {
       else if (e.e === 'bank') { flow(k => target(e.p, k), Array(e.rate).fill(e.give), true); flow(k => target(e.p, k), [e.get], false, GAP * e.rate + FLY); }
     }
     const wait = sum && a.dice ? DICE_ROLL + 300 : 0;
-    if (gains.length && a.deal) after(() => deal(gains, (p, r) => sources(S.view(), board, sum, p, r), target, gainS), wait);
+    if (gains.length && a.deal) {
+      // suroviny z hodu se v počtech neukážou hned, ale až s doletem žetonu (i během kostek)
+      const add = (p, r, d) => { (off[p] || (off[p] = {}))[r] = o(p, r) + d; };
+      for (const g of gains) for (const r in g.res) add(g.p, r, -g.res[r]);
+      refreshCounts();
+      after(() => {
+        const sent = deal(gains, (p, r) => sources(S.view(), board, sum, p, r), target, gainS, true);
+        for (const g of gains) for (const r in g.res) add(g.p, r, g.res[r] - ((sent[g.p] || {})[r] || 0)); // co nevyletělo, vrátit hned
+        refreshCounts();
+      }, wait);
+    }
     else if (gains.length) after(() => expand(Object.assign({}, ...gains.map(g => g.res))).slice(0, 6).forEach((r, i) => after(() => gainS(r), 120 * i)), wait);
   };
   G.toast = toast;

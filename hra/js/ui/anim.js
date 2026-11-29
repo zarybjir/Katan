@@ -6,10 +6,10 @@ import { cardEl } from './trade.js';
 import { graph } from '../core/hex.js';
 import { TERRAIN } from '../data.js';
 
-export const ANIM_DEF = { dice: true, deal: true, burn: true, banner: true, sound: true };
+export const ANIM_DEF = { dice: true, deal: true, burn: true, banner: true, acts: false, sound: true };
 const SPEED_DEF = 'mid';
 // klíč burn zůstává kvůli uloženému nastavení; dnes znamená suroviny letící do banky a z ní
-export const ANIM_NAME = { dice: 'Hod kostkami', deal: 'Rozdávání surovin z dílků', burn: 'Pohyb surovin (banka, obchod, krádež)', banner: 'Hlášky uprostřed obrazovky', sound: 'Zvuky' };
+export const ANIM_NAME = { dice: 'Hod kostkami', deal: 'Rozdávání surovin z dílků', burn: 'Pohyb surovin (banka, obchod, krádež)', banner: 'Hlášky uprostřed obrazovky', acts: 'Akce soupeřů v bublině nahoře', sound: 'Zvuky' };
 
 let fx = null;
 const layer = () => fx || (fx = document.body.appendChild(h('div', { id: 'fx' })));
@@ -60,10 +60,10 @@ const live = el => el && el.isConnected; // obrazovka se mezitím mohla změnit 
 // protože prvek se do doletu může překreslit.
 let flyHook = null;
 export const setFlyHook = f => { flyHook = f; };
-function fly(kind, from, to, delay, demo, se, de) {
+function fly(kind, from, to, delay, demo, se, de, rsv) { // rsv: cílový počet už snížil volající (rezervace)
   const H = flyHook, ps = H && se ? H.who(se) : null, pd = H && de ? H.who(de) : null;
   if (ps !== null) { H.add(ps, kind, +1); after(() => H.add(ps, kind, -1), delay); } // dokud neodletí, zůstává v počtu
-  if (pd !== null) { H.add(pd, kind, -1); after(() => H.add(pd, kind, +1), delay + FLY); } // dokud nedoletí, v počtu chybí
+  if (pd !== null) { if (!rsv) H.add(pd, kind, -1); after(() => H.add(pd, kind, +1), delay + FLY); } // dokud nedoletí, v počtu chybí
   const ic = icon(kind, 30);
   ic.classList.add('fly'); if (demo) ic.classList.add('demo');
   ic.style.left = from.x - 15 + 'px'; ic.style.top = from.y - 15 + 'px'; ic.style.opacity = '0';
@@ -85,17 +85,20 @@ function pulse(el, delay, ding) {
 
 // ---------- rozdávání ----------
 // srcOf(p, r) → body na obrazovce (dílky, které surovinu daly), dst(p, r) → prvek, kam karta letí
-export function deal(gains, srcOf, dst, ding) {
-  let k = 0;
+// rsv = počty už rezervoval volající; vrací, kolik kusů skutečně vyletělo ({hráč: {surovina: n}})
+export function deal(gains, srcOf, dst, ding, rsv) {
+  let k = 0; const out = {};
   for (const { p, res } of gains) for (const r of Object.keys(res)) for (let i = 0; i < res[r]; i++) {
     const to = dst(p, r);
     if (!live(to)) continue;
     const src = srcOf(p, r);
     if (!src.length) continue;
     const from = src[i % src.length], delay = GAP * k++;
-    fly(r, from, center(to), delay, false, null, to);
+    fly(r, from, center(to), delay, false, null, to, rsv);
     pulse(to, delay + FLY, ding && (() => ding(r)));
+    (out[p] || (out[p] = {}))[r] = ((out[p] || {})[r] || 0) + 1;
   }
+  return out;
 }
 
 // ---------- banka ----------
@@ -122,6 +125,17 @@ export function cardShow(card, title) {
   const el = h('div', { class: 'card-show' }, cardEl(card, h('div', { class: 'vwho' }, title)));
   (document.getElementById('bn') || document.body.appendChild(h('div', { id: 'bn' }))).append(el);
   el.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6) rotateY(80deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotateY(0)', offset: .15 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .85 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.9)' }], { duration: 2400, fill: 'forwards' })
+    .finished.catch(() => {}).then(() => el.remove());
+}
+
+// ---------- akce soupeřů ----------
+// krátká bublina pod hráči; po 3 s sama zmizí, najednou nejvýš tři
+export function notice(text) {
+  const box = document.getElementById('acts') || (document.getElementById('bn') || document.body.appendChild(h('div', { id: 'bn' }))).appendChild(h('div', { id: 'acts' }));
+  while (box.children.length >= 3) box.firstChild.remove();
+  const el = h('div', { class: 'act-note' }, text);
+  box.append(el);
+  el.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none', offset: .08 }, { opacity: 1, offset: .88 }, { opacity: 0 }], { duration: 3200, fill: 'forwards' })
     .finished.catch(() => {}).then(() => el.remove());
 }
 

@@ -88,7 +88,7 @@ export function discardDialog(v, n, act) {
   const go = h('button', { class: 'btn', id: 'discard-go', disabled: true }, `Odhodit (0 / ${n})`);
   const p = picker(r => hand[r], n, () => { go.disabled = p.sum() !== n; go.textContent = `Odhodit (${p.sum()} / ${n})`; });
   go.onclick = () => act({ t: 'discard', res: { ...p.val } });
-  return modal('Bouře: odhození karet', h('div', { class: 'col' },
+  return modal('Hlídka: odhození karet', h('div', { class: 'col' },
     h('p', null, `V ruce je příliš mnoho karet. Odhazuje se ${n}.`),
     h('p', { class: 'dim trade-line' }, 'V ruce: ', resIcons(hand)), p.el, go), { sticky: true, key: 'auto' });
 }

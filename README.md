@@ -21,22 +21,24 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 
 - Animace hodu kostkami, rozdávání surovin z dílků, surovin letících do banky (platby,
   odhození, směna) a z banky i mezi hráči (obchod, krádež) a hlášky uprostřed obrazovky
-  (na tahu, bouře, obchod, krádež, vítěz; zmizí po 2 s); každou lze vypnout a rychlost letu surovin
+  (na tahu, hlídka, obchod, krádež, vítěz; zmizí po 2 s); každou lze vypnout a rychlost letu surovin
   zvolit (rychle, středně, pomalu)
   v nabídce Animace a zvuky (hlavní nabídka i menu ☰ ve hře). Kostky se přeskočí klepnutím.
-- Zvuky: hod kostkami, příchod surovin, platby do banky, stavby, bouře, krádež, nabídka obchodu,
+- Zvuky: hod kostkami, příchod surovin, platby do banky, stavby, hlídka, krádež, nabídka obchodu,
   začátek vlastního tahu a vítězství. Vypínají se tamtéž.
 
 - Barvu si každé místo vybírá při zakládání hry z osmi barev; hráč připojený po síti si ji může
   změnit v lobby (barvy ostatních lidí jsou obsazené).
 
 - Volitelné rozšíření **Stráže a cechy** (zapíná se při zakládání hry): strážní věže chránící dílky
-  před bouří a blokující cizí cesty, pirátská flotila, která po vzácných hodech útočí na města bez
+  před hlídkou a blokující cizí cesty, pirátská flotila, která po vzácných hodech útočí na města bez
   dostatečné obrany, a cechy ve městech s trvalou výhodou (kupecký, stavitelský, učenecký).
   Ovládá se tlačítkem Stráže; stav flotily ukazuje kotva pod bankou.
 
 - Nastavení (hlavní nabídka i menu ve hře): vzhled malovaný nebo jednoduchý, rozložení úsporné (výchozí,
   čtyři tlačítka a dialog Stavět), minimalistické (totéž bez podkladu lišt) nebo podrobné (všechny stavby s cenami), animace a zvuky, aktualizace.
+
+- Volitelně bubliny s akcemi soupeřů (Nastavení → Animace a zvuky); po chvíli samy zmizí.
 
 ## Pravidla ve zkratce
 
@@ -51,11 +53,12 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 | výprava (karta) | obilí, ovce, kámen |
 
 - Osada nesmí stát hned vedle jiné stavby a musí navazovat na vlastní cestu.
-- Součet 7 přivolá bouři: kdo má víc než 8 karet, polovinu odhodí; hráč na tahu bouři přesune
+- Od 4. kola součet 7 přivolá hlídku (v prvních třech kolech nic nedělá): kdo má víc než 8 karet,
+  polovinu odhodí; hráč na tahu hlídku přesune
   na jiný dílek (ten nevyrábí) a vezme kartu jednomu sousedovi.
 - Směna s bankou 4:1, v přístavu 3:1 nebo 2:1 za vyznačenou surovinu. Na každé mapě je přístav
   2:1 pro každou surovinu (na pobřeží mezi dvěma dílky) a čtyři přístavy 3:1 (na výběžcích).
-- Výprava hlídka (přesun bouře a krádež karty) jde zahrát i před hodem kostkami; za tah lze zahrát
+- Výprava hlídka (přesun hlídky a krádež karty) jde zahrát i před hodem kostkami; za tah lze zahrát
   jen jednu výpravu.
 - Nejdelší cesta (od 5 úseků) a nejvíc zahraných hlídek (od 3) dávají po 2 bodech.
 

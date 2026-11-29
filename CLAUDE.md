@@ -57,8 +57,10 @@ Každou změnu poměřuj těmito body.
 - **Stavby:** cesta na hraně, osada na vrcholu (ne vedle jiné osady, napojená na vlastní cestu),
   město jako vylepšení osady. Úvodní rozmístění: každý dvě osady s cestou, druhé kolo v opačném
   pořadí.
-- **Bouře** (padne 7): hráči s příliš mnoha kartami polovinu odhodí, hráč na tahu přesune bouři
-  na jiný dílek (ten nevyrábí) a vezme náhodnou kartu jednomu sousedovi.
+- **Hlídka** (padne 7, ve hře se jí říká hlídka, v kódu `storm`): od kola `RULES.stormFrom` (4) hráči s příliš mnoha
+  kartami polovinu odhodí, hráč na tahu přesune hlídku na jiný dílek (ten nevyrábí) a vezme náhodnou kartu
+  jednomu sousedovi; dřív sedmička nic nedělá (událost `seven` s `calm`). Přesun se vždy potvrzuje dialogem.
+  Největší vojsko počítá jen zahrané karty hlídky (`pl.guards`).
 - **Obchod:** s bankou v pevném poměru, výhodněji přes přístav na pobřeží, mezi hráči nabídkou
   („dám–chci“), kterou ostatní přijmou, odmítnou nebo upraví.
 - **Výpravy** (karty kupované za suroviny, skryté): zahnání bouře, stavba cest zdarma, suroviny
@@ -169,6 +171,8 @@ prohlížeč, WebView i Node v testech.
   mění až s odletem/doletem (`setFlyHook`, posun `off` v `hud.js`); odložené kroky
   přes `after()`, `stopFx()` při odchodu ze hry vše zastaví; hod kostkami, rozdávání surovin z dílků, suroviny do banky a z banky – ikonka banky
   vpravo nahoře na mapě; jen vizuální vrstva `#fx`,
+  suroviny z hodu se rezervují hned při hodu a přičtou až s doletem žetonu; volitelné bubliny s akcemi soupeřů
+  `notice()` (`so-set.anim.acts`, výchozí vypnuto);
   stav se mění hned; zapínají se v nastavení `so-set.anim`; rychlost letu surovin `so-set.anim.speed`
   = `fast`/`mid`/`slow`, tabulka `SPEEDS` v `anim.js`). Animace spouští `G.animate(události)`
   po překreslení.

@@ -196,8 +196,21 @@ test('rozmístění: pořadí, vzdálenost, suroviny za druhou osadu', () => {
   });
   invariants(s);
 });
+test('sedmička do kola RULES.stormFrom nic nedělá, potom přivolá hlídku', () => {
+  for (const [tn, calm] of [[0, true], [3 * (RULES.stormFrom - 1) - 1, true], [3 * (RULES.stormFrom - 1), false]]) {
+    for (let k = 0; k < 400; k++) {
+      const s = started(); s.phase = 'roll'; s.turnNo = tn; s.rng = k * 7919 + 1;
+      setHand(s, 1, { wood: 10 });
+      const ev = must(s, 0, { t: 'roll' });
+      if (s.rolled[0] + s.rolled[1] !== 7) continue;
+      if (calm) { eq(s.phase, 'main'); ok(ev.some(e => e.e === 'seven' && e.calm)); eq(s.players[1].hand.wood, 10); }
+      else ok(s.phase === 'discard');
+      break;
+    }
+  }
+});
 test('hod: jen hráč na tahu, výnos surovin', () => {
-  const s = started(); s.phase = 'roll';
+  const s = started(); s.phase = 'roll'; s.turnNo = 99;
   bad(s, 1, { t: 'roll' });
   bad(s, 0, { t: 'end' });
   const before = s.players.map(p => total(p.hand));

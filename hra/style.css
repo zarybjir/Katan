@@ -495,3 +495,6 @@ body.minimal #hand .have b { font-size: 17px; }
 
 /* podrobné rozložení: řádek nápovědy zpátky na liště s jejím podkladem */
 #bar > #hint { position: static; }
+/* akce soupeřů: bubliny nahoře uprostřed mapy */
+#acts { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: max-content; max-width: 92vw; pointer-events: none; }
+.act-note { padding: 5px 12px; border-radius: 999px; background: rgba(252,248,240,.95); color: #2e2419; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }

@@ -162,7 +162,8 @@ export function apply(s, p, a) {
       if (!has(x => x.t === 'roll')) return fail('teď nelze házet');
       const d = [1 + rint(s, 6), 1 + rint(s, 6)], sum = d[0] + d[1];
       s.rolled = d; ev.push({ e: 'roll', p, d });
-      if (sum === 7) {
+      if (sum === 7 && Math.floor(s.turnNo / s.players.length) + 1 < RULES.stormFrom) { ev.push({ e: 'seven', p, calm: true }); s.phase = 'main'; } // první kola bez hlídky
+      else if (sum === 7) {
         s.discard = {};
         s.players.forEach((q, i) => { const n = tot(q.hand); if (n > RULES.discardOver) s.discard[i] = Math.floor(n / 2); });
         s.phase = Object.keys(s.discard).length ? 'discard' : 'storm';
@@ -181,7 +182,7 @@ export function apply(s, p, a) {
       break;
     }
     case 'storm': {
-      if (!has(x => x.t === 'storm' && x.hex === a.hex && x.from === (a.from ?? null))) return fail('sem bouři přesunout nelze');
+      if (!has(x => x.t === 'storm' && x.hex === a.hex && x.from === (a.from ?? null))) return fail('sem hlídku přesunout nelze');
       s.storm = a.hex; ev.push({ e: 'storm', p, hex: a.hex });
       if (a.from !== null && a.from !== undefined) {
         const h = s.players[a.from].hand, pool = [];

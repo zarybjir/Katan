@@ -47,7 +47,7 @@ export function guardDialog(v, builds, own, setMode) {
   const m = modal('Stráže a cechy', h('div', { class: 'col' },
     h('p', null, `Obrana: ${def} (součet stupňů věží), města: ${cities}, piráti: ${x.pirates}/${STRAZE.pirateSteps}.`),
     h('p', { class: 'dim' }, `Flotila se přiblíží po součtu ${STRAZE.pirateSums.join(', ')}. Při útoku přijde o jednu surovinu za město každý, kdo má menší obranu než počet měst; nejsilnější obrana získá ${STRAZE.defendPts} bod.`),
-    h('p', { class: 'dim' }, 'Věž stojí na volném vrcholu u vlastní cesty. Bouři na dílek u věže smí přesunout jen její majitel; cizí cestu věž zastaví.'),
+    h('p', { class: 'dim' }, 'Věž stojí na volném vrcholu u vlastní cesty. Hlídku na dílek u věže smí přesunout jen majitel věže; cizí cestu věž zastaví.'),
     opt('tower'), opt('tup'), opt('guild'),
     h('p', { class: 'dim' }, mine.length ? 'Otevřené cechy: ' + mine.join(', ') : 'Cech se otevírá ve vlastním městě, každý druh jednou.')));
 }
