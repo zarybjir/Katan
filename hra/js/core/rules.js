@@ -162,6 +162,7 @@ export function apply(s, p, a) {
       if (!has(x => x.t === 'roll')) return fail('teď nelze házet');
       const d = [1 + rint(s, 6), 1 + rint(s, 6)], sum = d[0] + d[1];
       s.rolled = d; ev.push({ e: 'roll', p, d });
+      (s.sums || (s.sums = Array(13).fill(0)))[sum]++; // četnost součtů pro přehled na konci hry
       if (sum === 7 && Math.floor(s.turnNo / s.players.length) + 1 < RULES.stormFrom) { ev.push({ e: 'seven', p, calm: true }); s.phase = 'main'; } // první kola bez hlídky
       else if (sum === 7) {
         s.discard = {};

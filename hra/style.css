@@ -498,3 +498,16 @@ body.minimal #hand .have b { font-size: 17px; }
 /* akce soupeřů: bubliny nahoře uprostřed mapy */
 #acts { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; width: max-content; max-width: 92vw; pointer-events: none; }
 .act-note { padding: 5px 12px; border-radius: 999px; background: rgba(252,248,240,.95); color: #2e2419; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+/* četnost hodů na konci hry */
+.sums { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; align-items: end; }
+.sum-col { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; }
+.sum-col b { font-size: 13px; }
+.sum-bar { position: relative; width: 100%; height: 140px; background: rgba(0,0,0,.05); border-radius: 4px; }
+.sum-bar i { position: absolute; left: 0; right: 0; bottom: 0; background: #6d8fa6; border-radius: 4px 4px 0 0; }
+.sum-col.hot .sum-bar i { background: #c0533a; }
+.sum-bar u { position: absolute; left: -2px; right: -2px; height: 2px; background: #2e2419; }
+.sum-col span { font-weight: 700; }
+/* deník těsně nad řádkem nápovědy (na moři), v podrobném rozložení u spodního okraje mapy */
+#mid:has(> #hint) > #log { bottom: 50px; }
+#mid:not(:has(> #hint)) > #log { bottom: 6px; }

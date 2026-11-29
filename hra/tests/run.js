@@ -196,6 +196,11 @@ test('rozmístění: pořadí, vzdálenost, suroviny za druhou osadu', () => {
   });
   invariants(s);
 });
+test('četnost součtů se počítá při každém hodu', () => {
+  const s = started(); let n = 0;
+  for (let i = 0; i < 30; i++) { s.phase = 'roll'; s.turn = 0; s.trade = null; must(s, 0, { t: 'roll' }); n++; s.phase = 'main'; s.discard = {}; }
+  eq(s.sums.reduce((a, b) => a + b, 0), n); eq(s.sums[0] + s.sums[1], 0);
+});
 test('sedmička do kola RULES.stormFrom nic nedělá, potom přivolá hlídku', () => {
   for (const [tn, calm] of [[0, true], [3 * (RULES.stormFrom - 1) - 1, true], [3 * (RULES.stormFrom - 1), false]]) {
     for (let k = 0; k < 400; k++) {

@@ -40,6 +40,8 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 
 - Volitelně bubliny s akcemi soupeřů (stavby, obchody, hlídka, krádeže, karty; bez hodů a zisků) (Nastavení → Animace a zvuky); po chvíli samy zmizí.
 
+- Po konci hry lze zobrazit četnost padlých součtů kostek s porovnáním s průměrem.
+
 ## Pravidla ve zkratce
 
 - Krajiny: les, pastvina a pole po 4, hliniště a skály po 3, jedna pustina (na větších mapách

@@ -254,11 +254,23 @@ export function createGame(root, S) {
       h('p', null, 'Osada nesmí stát hned vedle jiné stavby a musí navazovat na vlastní cestu.'),
       Object.keys(CARDS).map(c => h('p', null, h('b', null, CARDS[c] + ': '), CARD_TEXT[c]))));
   }
+  // četnost padlých součtů: sloupce s počtem, čárka ukazuje očekávaný počet
+  function sumsDialog(v) {
+    const c = v.sums || Array(13).fill(0), n = c.reduce((a, b) => a + b, 0), exp = k => n * (6 - Math.abs(7 - k)) / 36;
+    const max = Math.max(1, ...c.slice(2), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(exp));
+    modal('Četnost hodů', h('div', { class: 'col' },
+      h('p', { class: 'dim' }, `Hodů celkem: ${n}. Čárka ukazuje, kolikrát by součet padl průměrně.`),
+      h('div', { class: 'sums' }, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => h('div', { class: 'sum-col' + (k === 6 || k === 8 ? ' hot' : '') },
+        h('b', null, String(c[k])),
+        h('div', { class: 'sum-bar' }, h('i', { style: `height:${c[k] / max * 100}%` }), h('u', { style: `bottom:${exp(k) / max * 100}%` })),
+        h('span', null, String(k)))))));
+  }
   function gameOver(v) {
     const order = v.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.pts - a.p.pts);
     modal('Konec hry', h('div', { class: 'col' },
       h('p', null, `Vítězí ${v.players[v.winner].name}.`),
       order.map(o => h('div', { class: 'line' }, dot(o.i), h('span', { class: 'grow' }, o.p.name), h('b', null, `${o.p.pts} b.`))),
+      h('button', { class: 'btn ghost', id: 'over-sums', onclick: () => sumsDialog(v) }, 'Četnost hodů'),
       h('button', { class: 'btn', id: 'over-menu', onclick: () => { closeModals(); S.leave(true); } }, 'Do nabídky')), { key: 'over' });
   }
   // animace událostí (po překreslení, aby cílové prvky existovaly)

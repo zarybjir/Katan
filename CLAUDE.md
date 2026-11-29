@@ -261,7 +261,8 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
   pilulka (body + suroviny), světlá zaoblená tlačítka, Konec tahu oranžová pilulka. V podrobném je řádek nápovědy na liště (s jejím podkladem),
   v úsporném a minimalistickém na moři. Platí pro oba vzhledy; test v prohlížeči běží v podrobném.
 - Řádek nápovědy (stav tahu, Ceník, poslední hod, `#hint`) leží v úsporném a minimalistickém rozložení na moři u spodního okraje mapy (`#mid`), v podrobném na liště;
-  deník je nad ním. Spodní lišta má jen suroviny a tlačítka.
+  deník je těsně nad ním (v podrobném u spodního okraje mapy). Stav počítá četnost součtů `s.sums` (pro dialog
+  Četnost hodů na konci hry). Spodní lišta má jen suroviny a tlačítka.
 - Tlačítka akcí jsou ve spodní liště vždy (i mimo vlastní tah, pak zašedlá), aby lišta nebyla prázdná.
 - Stavba: vybrat typ → zvýrazní se dovolená místa → klepnutí umístí. Drahé nebo nevratné akce
   (město, odhození karet) se potvrzují, ostatní ne.
