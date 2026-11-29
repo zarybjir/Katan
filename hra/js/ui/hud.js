@@ -92,7 +92,7 @@ export function createGame(root, S) {
     // nahoře soupeři (divák vidí všechny), dole vlastní pruh se surovinami
     const tag = (s, i) => s.kind === 'bot' ? ' ·bot' : s.away ? ' ·bot' : s.online === false ? ' ·odpojeno' : '';
     const waits = i => v.phase !== 'end' && (i === v.turn || !!(v.discard && v.discard[i]));
-    const stat = (kind, n, title, p) => h('span', { class: 'stat', title, 'data-hn': kind === 'cards' ? p : null }, icon(kind, 18), h('b', null, String(kind === 'cards' ? Math.max(0, n + oN(p)) : n)));
+    const stat = (kind, n, title, p) => h('span', { class: 'stat s-' + kind, title, 'data-hn': kind === 'cards' ? p : null }, icon(kind, 18), h('b', null, String(kind === 'cards' ? Math.max(0, n + oN(p)) : n)));
     const stats = (p, i) => [stat('cards', p.handN, 'karty surovin', i), stat('special', p.cardN, 'výpravy'), stat('guard', p.guards, 'zahrané hlídky'), stat('points', p.pts, 'body'),
       v.long === i && h('span', { class: 'bonus', title: 'nejdelší cesta' }, '⟿'), v.guard === i && h('span', { class: 'bonus', title: 'nejvíc hlídek' }, '⛨')];
     clear(el.players);

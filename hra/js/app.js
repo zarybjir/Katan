@@ -29,7 +29,7 @@ const saveSettings = () => store.set('so-set', settings);
 saveSettings();
 
 // vzhled: malovaný (výchozí) nebo jednoduchý; přepíná se v hlavní nabídce
-const applyTheme = () => { theme.flat = settings.theme === 'flat'; theme.compact = settings.layout !== 'full'; document.body.classList.toggle('flat', theme.flat); };
+const applyTheme = () => { theme.flat = settings.theme === 'flat'; theme.compact = settings.layout !== 'full'; document.body.classList.toggle('flat', theme.flat); document.body.classList.toggle('compact', theme.compact); };
 applyTheme();
 
 // ---------- nastavení ----------
