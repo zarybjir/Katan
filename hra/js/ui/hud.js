@@ -127,7 +127,7 @@ export function createGame(root, S) {
     else if (mode) hint = `Výběr místa: ${KIND_NAME[mode] || EXT_KIND[mode]}`; // rozšíření
     else if (v.trade) hint = 'Probíhá nabídka obchodu.';
     else hint = 'Probíhá vlastní tah.';
-    clear(el.hint).append(h('span', { class: 'grow' }, hint), h('button', { class: 'btn small', id: 'a-prices', onclick: () => prices(v) }, 'Ceník'), h('button', { class: 'btn small', id: 'a-set', title: 'Nastavení', 'aria-label': 'Nastavení', onclick: () => S.settingsDialog() }, '⚙'));
+    clear(el.hint).append(h('span', { class: 'grow' }, hint), h('button', { class: 'btn small', id: 'a-prices', onclick: () => prices(v) }, 'Ceník'));
     if (v.rolled) el.hint.append(h('span', { class: 'dice', title: `Poslední hod: ${v.rolled[0] + v.rolled[1]}` }, v.rolled.map(n => h('span', { class: 'mini-die' }, Array.from({ length: 9 }, (_, i) => h('i', { class: PIPS[n].includes(i + 1) ? 'on' : '' }))))));
 
     // ---------- vlastní pruh ----------
