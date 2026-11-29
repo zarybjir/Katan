@@ -441,3 +441,15 @@ body.flat #a-cards, body.flat #a-trade, body.flat #a-ext { background: #fffaf0; 
 body.flat .chip, body.flat #hand { box-shadow: 0 3px 0 #e3d5b8, 0 4px 10px rgba(80,60,30,.12); }
 body.flat input:not([type=checkbox]), body.flat select { background: #fffaf0; border: 1px solid #d8c8a8; border-radius: 12px; }
 body.flat .seat { background: #fffaf0; border: 1px solid #e3d5b8; border-radius: 14px; }
+/* ---------- úsporné rozložení (výchozí): čtyři tlačítka v jednom řádku, menu nahoře vedle hráčů ---------- */
+#actions.compact { grid-template-columns: repeat(4, 1fr); min-height: 0; }
+#actions.compact .btn.act { min-height: 58px; font-size: 14px; gap: 2px; white-space: nowrap; }
+#actions.compact > .roll2 { grid-column: span 3; font-size: 17px; }
+#actions.compact > #a-cards:nth-child(2), #actions.compact > #a-guard { grid-column: span 1; }
+#players .menu-top { flex: 0 0 48px; min-width: 48px; min-height: 48px; padding: 0; font-size: 20px; align-self: stretch; }
+.bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bgrid .btn.act { min-height: 64px; }
+@media (orientation: portrait) {
+  #players:has(.menu-top) .chip { flex: 1 1 calc(50% - 40px); }
+  #players:has(.menu-top):has(.chip:nth-child(3)) .chip { flex-basis: calc(33% - 26px); }
+}

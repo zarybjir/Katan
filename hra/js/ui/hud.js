@@ -1,4 +1,5 @@
 // Herní obrazovka: hráči, mapa, ruka, tlačítka akcí, deník.
+import { theme } from './icons.js';
 import { h, clear, modal, closeModals, toast, pc, dot, setColors } from './dom.js';
 import { createBoard } from './board.js';
 import { icon, resIcons } from './icons.js';
@@ -123,7 +124,8 @@ export function createGame(root, S) {
     }
 
     // ---------- tlačítka ----------
-    clear(el.actions); el.actions.classList.toggle('ext', !!v.ext); // rozšíření: 5 tlačítek ve 2. řádku
+    clear(el.actions); el.actions.classList.toggle('ext', !!v.ext && !theme.compact); // rozšíření: 5 tlačítek ve 2. řádku
+    el.actions.classList.toggle('compact', theme.compact);
     const btn = (id, label, on, click, cls = '') => h('button', { class: 'btn act ' + cls, id: 'a-' + id, disabled: !on, onclick: click }, label);
     // tlačítko, které při nedostupnosti nezamrzne, ale ukáže ceník s tím, co chybí
     const soft = (id, label, on, click, cls = '') => h('button', { class: 'btn act ' + cls + (on ? '' : ' off'), id: 'a-' + id, onclick: on ? click : () => prices(S.view()) }, label);
@@ -137,15 +139,24 @@ export function createGame(root, S) {
     }
     else if (mine) { // mimo vlastní tah zůstávají tlačítka na místě, jen nedostupná (lišta není prázdná)
       const own = v.phase === 'main' && v.turn === me && !free && !v.trade, nc = mine.cards.length + mine.fresh.length;
-      for (const k of ['road', 'settle', 'city'])
-        el.actions.append(soft(k, [h('span', { class: 'kh' }, icon(k, 20), KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1)), cost(k)], own && builds(k).length > 0, () => { mode = mode === k ? null : k; update(); }, own && mode === k ? 'on' : ''));
-      el.actions.append(soft('buy', [h('span', { class: 'kh' }, icon('card', 20), 'Výprava'), cost('card')], own && L.some(a => a.t === 'buy'), () => act({ t: 'buy' })),
-        btn('cards', `Karty (${nc})`, nc > 0, () => cardsDialog(v, act)),
-        btn('trade', 'Obchod', own && L.some(a => a.t === 'bank' || a.t === 'offer'), () => tradeDialog(v, act)),
-        ...(v.ext ? [btn('ext', 'Stráže', true, () => guardDialog(v, builds, own, k => { mode = k; update(); }), own && ['tower', 'tup', 'guild'].includes(mode) ? 'on' : '')] : []), // rozšíření
-        btn('end', 'Konec tahu', own && L.some(a => a.t === 'end'), () => act({ t: 'end' }), 'end'));
+      // tlačítka staveb: v podrobné liště přímo, v úsporné v dialogu Stavět (done = zavření dialogu)
+      const buildBtns = done => [
+        ...['road', 'settle', 'city'].map(k => soft(k, [h('span', { class: 'kh' }, icon(k, 20), KIND_NAME[k][0].toUpperCase() + KIND_NAME[k].slice(1)), cost(k)], own && builds(k).length > 0, () => { done(); mode = mode === k ? null : k; update(); }, own && mode === k ? 'on' : '')),
+        soft('buy', [h('span', { class: 'kh' }, icon('card', 20), 'Výprava'), cost('card')], own && L.some(a => a.t === 'buy'), () => { done(); act({ t: 'buy' }); }),
+        ...(v.ext ? [btn('ext', 'Stráže', true, () => { done(); guardDialog(v, builds, own, k => { mode = k; update(); }); }, own && ['tower', 'tup', 'guild'].includes(mode) ? 'on' : '')] : []), // rozšíření
+      ];
+      const cards = btn('cards', theme.compact ? [icon('special', 22), `Karty (${nc})`] : `Karty (${nc})`, nc > 0, () => cardsDialog(v, act));
+      const trade = btn('trade', theme.compact ? [icon('bank', 22), 'Obchod'] : 'Obchod', own && L.some(a => a.t === 'bank' || a.t === 'offer'), () => tradeDialog(v, act));
+      const end = btn('end', 'Konec tahu', own && L.some(a => a.t === 'end'), () => act({ t: 'end' }), 'end');
+      if (theme.compact) {
+        el.actions.append(btn('build', [icon('settle', 22), mode ? 'Zrušit výběr' : 'Stavět'], own, () => {
+          if (mode) { mode = null; return update(); }
+          const m = modal('Stavba', h('div', { class: 'bgrid' }, buildBtns(() => m.close())));
+        }, mode ? 'on' : ''), trade, cards, end);
+      } else { const bb = buildBtns(() => {}), ext = v.ext ? bb.pop() : null; el.actions.append(...bb, cards, trade, ...(ext ? [ext] : []), end); }
     }
-    el.actions.append(h('button', { class: 'btn act ghost', id: 'a-menu', onclick: menu }, '☰'));
+    const mb = h('button', { class: 'btn act ghost' + (theme.compact ? ' menu-top' : ''), id: 'a-menu', onclick: menu }, '☰');
+    (theme.compact ? el.players : el.actions).append(mb); // v úsporném rozložení je menu nahoře vedle hráčů
 
     // ---------- deník ----------
     clear(el.log);
@@ -181,7 +192,7 @@ export function createGame(root, S) {
       S.away && S.away() && h('button', { class: 'btn', onclick: () => { m.close(); S.back(); } }, 'Převzít hru zpět od bota'),
       h('button', { class: 'btn', onclick: () => { m.close(); prices(S.view()); } }, 'Ceník'),
       h('button', { class: 'btn', onclick: () => { m.close(); rules(); } }, 'Pravidla'),
-      h('button', { class: 'btn', id: 'g-anim', onclick: () => { m.close(); animDialog(S.anim, S.saveAnim); } }, 'Animace a zvuky'),
+      h('button', { class: 'btn', id: 'g-set', onclick: () => { m.close(); S.settingsDialog(); } }, 'Nastavení'),
       h('button', { class: 'btn', onclick: () => { m.close(); board.moved = false; board.fit(); } }, 'Vystředit mapu'),
       h('button', { class: 'btn ghost', id: 'leave', onclick: () => { m.close(); const c = modal('Opustit hru', h('div', { class: 'col' }, h('p', null, S.host ? 'Hra zůstane uložená a půjde v ní pokračovat. Připojení hráči budou odpojeni.' : 'Do hry se lze vrátit přes nabídku Připojit se.'),
         h('div', { class: 'row' }, h('button', { class: 'btn', id: 'leave-ok', onclick: () => { c.close(); S.leave(); } }, 'Opustit'), h('button', { class: 'btn ghost', onclick: () => c.close() }, 'Zpět')))); } }, 'Opustit hru'),

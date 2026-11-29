@@ -29,8 +29,21 @@ const saveSettings = () => store.set('so-set', settings);
 saveSettings();
 
 // vzhled: malovaný (výchozí) nebo jednoduchý; přepíná se v hlavní nabídce
-const applyTheme = () => { theme.flat = settings.theme === 'flat'; document.body.classList.toggle('flat', theme.flat); };
+const applyTheme = () => { theme.flat = settings.theme === 'flat'; theme.compact = settings.layout !== 'full'; document.body.classList.toggle('flat', theme.flat); };
 applyTheme();
+
+// ---------- nastavení ----------
+// jedno místo pro vzhled, rozložení, animace a aktualizace; otevírá se z hlavní nabídky i z menu hry
+function settingsDialog() {
+  const redraw = () => { saveSettings(); applyTheme(); m.close(); if (S && S.G) { S.G.update(); S.G.board.draw(); } settingsDialog(); };
+  const pick = (id, label, cur, opts, set) => h('label', null, label, h('div', { class: 'row' }, opts.map(([k, t]) => h('button', { class: 'btn small' + (cur === k ? ' on' : ''), ['data-' + id]: k, onclick: () => { set(k); redraw(); } }, t))));
+  const m = modal('Nastavení', h('div', { class: 'col' },
+    pick('theme', 'Vzhled', settings.theme === 'flat' ? 'flat' : 'paint', [['paint', 'Malovaný'], ['flat', 'Jednoduchý']], k => { settings.theme = k; }),
+    pick('layout', 'Spodní lišta', settings.layout === 'full' ? 'full' : 'compact', [['compact', 'Úsporná'], ['full', 'Podrobná']], k => { settings.layout = k; }),
+    h('p', { class: 'dim' }, 'Úsporná lišta má čtyři tlačítka a stavby se vybírají v dialogu Stavět. Podrobná ukazuje všechny stavby s cenami přímo.'),
+    h('button', { class: 'btn', id: 'g-anim', onclick: () => { m.close(); animDialog(settings.anim, saveSettings); } }, 'Animace a zvuky'),
+    android && h('button', { class: 'btn ghost', onclick: () => { m.close(); checkUpdate(true); } }, 'Zkontrolovat aktualizace')));
+}
 
 let S = null; // běžící relace (hostitel nebo klient)
 const A = {
@@ -39,7 +52,7 @@ const A = {
   newGame: () => showSetup($screen, A, hostGame, menu),
   join: joinScreen,
   update: () => checkUpdate(true),
-  toggleTheme: () => { settings.theme = settings.theme === 'flat' ? 'paint' : 'flat'; saveSettings(); applyTheme(); menu(); },
+  settingsDialog,
   anim: () => animDialog(settings.anim, saveSettings),
   resume: () => { const r = store.get('so-host'); if (r) hostGame(null, r); },
 };
@@ -55,7 +68,7 @@ function session(conn, hello, host) {
   s.accept = () => { s.cur = s.pending; s.pending = null; s.G.update(); };
   s.refresh = () => host && host.resend(); // jen pro testy: znovu rozeslat pohledy
   s.version = A.version;
-  s.anim = settings.anim; s.saveAnim = saveSettings; s.fx = [];
+  s.anim = settings.anim; s.saveAnim = saveSettings; s.fx = []; s.settingsDialog = settingsDialog;
   s.away = () => s.cur !== null && s.cur >= 0 && s.seats[s.cur] && s.seats[s.cur].away;
   s.back = () => s.client.back(s.cur);
   s.netInfo = () => s.net && netLines(s);

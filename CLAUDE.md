@@ -248,6 +248,10 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
 - Hra je **na výšku i na šířku**; mapa uprostřed s posunem a zoomem dvěma prsty, ovládání dole
   (na šířku vpravo). Dotykové cíle nejméně 48 dp; vrcholy a hrany mají větší zásahovou plochu,
   než jak jsou nakreslené.
+- **Nastavení** je samostatný dialog (`settingsDialog` v `app.js`, z hlavní nabídky i z menu hry): vzhled, spodní lišta,
+  animace a zvuky, aktualizace. Spodní lišta má dvě rozložení (`so-set.layout`, `theme.compact`): **úsporné** (výchozí;
+  Stavět / Obchod / Karty / Konec tahu, stavby se vybírají v dialogu Stavba, menu ☰ je nahoře vedle hráčů)
+  a **podrobné** (`layout: 'full'`, všechny stavby s cenami přímo). Platí pro oba vzhledy; test v prohlížeči běží v podrobném.
 - Tlačítka akcí jsou ve spodní liště vždy (i mimo vlastní tah, pak zašedlá), aby lišta nebyla prázdná.
 - Stavba: vybrat typ → zvýrazní se dovolená místa → klepnutí umístí. Drahé nebo nevratné akce
   (město, odhození karet) se potvrzují, ostatní ne.

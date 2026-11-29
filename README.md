@@ -35,7 +35,8 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
   dostatečné obrany, a cechy ve městech s trvalou výhodou (kupecký, stavitelský, učenecký).
   Ovládá se tlačítkem Stráže; stav flotily ukazuje kotva pod bankou.
 
-- Dva vzhledy: malovaný a jednoduchý (ploché barvy a kreslené ikonky); přepíná se v hlavní nabídce.
+- Nastavení (hlavní nabídka i menu ve hře): vzhled malovaný nebo jednoduchý, spodní lišta úsporná (výchozí,
+  čtyři tlačítka a dialog Stavět) nebo podrobná (všechny stavby s cenami), animace a zvuky, aktualizace.
 
 ## Pravidla ve zkratce
 
