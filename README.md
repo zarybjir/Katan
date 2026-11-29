@@ -38,7 +38,7 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 - Nastavení (hlavní nabídka i menu ve hře): vzhled malovaný nebo jednoduchý, rozložení úsporné (výchozí,
   čtyři tlačítka a dialog Stavět), minimalistické (totéž bez podkladu lišt) nebo podrobné (všechny stavby s cenami), animace a zvuky, aktualizace.
 
-- Volitelně bubliny s akcemi soupeřů (Nastavení → Animace a zvuky); po chvíli samy zmizí.
+- Volitelně bubliny se stavbami a obchody soupeřů (Nastavení → Animace a zvuky); po chvíli samy zmizí.
 
 ## Pravidla ve zkratce
 

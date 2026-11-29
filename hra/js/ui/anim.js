@@ -9,7 +9,7 @@ import { TERRAIN } from '../data.js';
 export const ANIM_DEF = { dice: true, deal: true, burn: true, banner: true, acts: false, sound: true };
 const SPEED_DEF = 'mid';
 // klíč burn zůstává kvůli uloženému nastavení; dnes znamená suroviny letící do banky a z ní
-export const ANIM_NAME = { dice: 'Hod kostkami', deal: 'Rozdávání surovin z dílků', burn: 'Pohyb surovin (banka, obchod, krádež)', banner: 'Hlášky uprostřed obrazovky', acts: 'Akce soupeřů v bublině nahoře', sound: 'Zvuky' };
+export const ANIM_NAME = { dice: 'Hod kostkami', deal: 'Rozdávání surovin z dílků', burn: 'Pohyb surovin (banka, obchod, krádež)', banner: 'Hlášky uprostřed obrazovky', acts: 'Stavby a obchody soupeřů v bublině nahoře', sound: 'Zvuky' };
 
 let fx = null;
 const layer = () => fx || (fx = document.body.appendChild(h('div', { id: 'fx' })));

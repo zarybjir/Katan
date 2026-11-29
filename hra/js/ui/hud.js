@@ -279,8 +279,8 @@ export function createGame(root, S) {
       if (a.burn) kinds.forEach((k, i) => bankFlow(el(k), [k], toBank, delay + GAP * i, toBank ? coin : gainS)); // el(k): prvek pro danou surovinu
       else kinds.forEach((k, i) => after(() => (toBank ? coin() : gainS(k)), delay + 120 * i));
     };
-    // volitelně: co dělají soupeři, v krátké bublině
-    if (a.acts) { const names = v.players.map(q => q.name); for (const e of ev) if (e.p !== undefined && e.p !== v.you && !['gain', 'turn', 'respond', 'tradeEnd'].includes(e.e)) { const t = describe(e, names); if (t) notice(t); } }
+    // volitelně: stavby a obchody soupeřů v krátké bublině
+    if (a.acts) { const names = v.players.map(q => q.name); for (const e of ev) if (e.p !== undefined && e.p !== v.you && ['build', 'guild', 'bank', 'offer', 'trade'].includes(e.e)) // jen stavby a obchod { const t = describe(e, names); if (t) notice(t); } }
     for (const e of ev) {
       if (e.e === 'roll') { sum = e.d[0] + e.d[1]; if (a.dice) dice(e.d); sfx.dice(); }
       else if (e.e === 'seven') {
