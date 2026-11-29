@@ -461,34 +461,37 @@ body.flat .seat { background: #fffaf0; border: 1px solid #e3d5b8; border-radius:
 #mid > #log { bottom: 58px; }
 body.flat #mid > #hint > .grow { background: #fffaf0; border: 1px solid #e3d5b8; }
 
-/* ---------- úsporné rozložení: minimalistické, bez podkladu lišt (moře je vidět až k okrajům) ---------- */
-body.compact #players, body.compact #bar { background: none !important; border: 0 !important; box-shadow: none !important; }
-body.compact #players { padding: 8px 8px 4px; gap: 8px; }
-body.compact .chip { min-height: 40px; padding: 4px 12px; border: 0 !important; border-radius: 999px; background: rgba(252,248,240,.92) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important;
+/* ---------- minimalistické rozložení (třetí varianta): úsporná lišta bez podkladu lišt (moře je vidět až k okrajům) ---------- */
+body.minimal #players, body.minimal #bar { background: none !important; border: 0 !important; box-shadow: none !important; }
+body.minimal #players { padding: 8px 8px 4px; gap: 8px; }
+body.minimal .chip { min-height: 40px; padding: 4px 12px; border: 0 !important; border-radius: 999px; background: rgba(252,248,240,.92) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important;
   flex-direction: row; align-items: center; gap: 8px; }
-body.compact .chip::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
-body.compact .chip .nm { font-family: inherit; font-size: 15px; font-weight: 600; color: #2e2419; text-shadow: none; min-width: 0; flex: 1; }
-body.compact .chip .st { gap: 0; }
-body.compact .chip .stat:not(.s-points), body.compact .chip .bonus { display: none; }
-body.compact .stat .ico { background: none !important; box-shadow: none !important; }
-body.compact .chip.turn { box-shadow: 0 0 0 2px var(--c), 0 1px 3px rgba(0,0,0,.12) !important; }
-body.compact #players .menu-top { flex: 0 0 44px; min-width: 44px; min-height: 40px; border-radius: 999px; border: 0 !important; border-image: none !important; background: rgba(252,248,240,.92) !important; color: #2e2419 !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; font-size: 18px; }
-body.compact #mid > #hint > .grow { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px; color: #1f2d33; font-family: inherit; font-weight: 600; text-shadow: 0 0 6px rgba(255,255,255,.8); }
-body.compact #a-prices { background: none !important; border: 0 !important; box-shadow: none !important; color: #1f5a66; font-family: inherit; font-weight: 700; min-height: 36px; text-shadow: 0 0 6px rgba(255,255,255,.8); }
-body.compact #bar { padding-top: 0; gap: 8px; }
-body.compact #hand { border: 0 !important; border-radius: 22px; background: rgba(252,248,240,.92) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; padding: 6px 12px; }
-body.compact #hand .mine { border: 0; padding: 0 4px; }
-body.compact #hand .mine .stat:not(.s-points) { display: none; }
-body.compact .btn.act, body.compact .btn.act.ghost { border: 0 !important; border-image: none !important; border-radius: 18px; background: rgba(252,248,240,.92) !important; color: #2e2419 !important; text-shadow: none !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; filter: none; }
-body.compact .btn.act .ico { width: 22px !important; height: 22px !important; }
-body.compact .btn.act.end, body.compact .btn.act.wide { background: #dc5a37 !important; color: #fff !important; border-radius: 999px; font-weight: 700; }
-body.compact .btn.act.off, body.compact .btn.act:disabled { opacity: .5; }
-body.compact .btn.act.on { box-shadow: 0 0 0 3px #dc5a37 !important; outline: 0; }
-body.compact #pirates { border-radius: 999px; }
-body.compact .stat .ico svg { fill: #d08a1e; }
-body.compact #mid > #hint { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-body.compact #hand { flex-wrap: nowrap !important; align-items: center; gap: 6px; }
-body.compact #hand .mine { order: -1; flex: none; display: flex; align-items: center; gap: 4px; min-height: 0; padding: 0 8px 0 0; border-right: 1px solid rgba(0,0,0,.12) !important; }
-body.compact #hand .res-row { flex: 1 1 auto; flex-basis: auto !important; gap: 2px; }
-body.compact #hand .have .ico { width: 26px !important; height: 26px !important; }
-body.compact #hand .have b { font-size: 17px; }
+body.minimal .chip::before { content: ''; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+body.minimal .chip .nm { font-family: inherit; font-size: 15px; font-weight: 600; color: #2e2419; text-shadow: none; min-width: 0; flex: 1; }
+body.minimal .chip .st { gap: 0; }
+body.minimal .chip .stat:not(.s-points), body.minimal .chip .bonus { display: none; }
+body.minimal .stat .ico { background: none !important; box-shadow: none !important; }
+body.minimal .chip.turn { box-shadow: 0 0 0 2px var(--c), 0 1px 3px rgba(0,0,0,.12) !important; }
+body.minimal #players .menu-top { flex: 0 0 44px; min-width: 44px; min-height: 40px; border-radius: 999px; border: 0 !important; border-image: none !important; background: rgba(252,248,240,.92) !important; color: #2e2419 !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; font-size: 18px; }
+body.minimal #mid > #hint > .grow { background: none !important; border: 0 !important; box-shadow: none !important; padding: 2px 4px; color: #1f2d33; font-family: inherit; font-weight: 600; text-shadow: 0 0 6px rgba(255,255,255,.8); }
+body.minimal #a-prices { background: none !important; border: 0 !important; box-shadow: none !important; color: #1f5a66; font-family: inherit; font-weight: 700; min-height: 36px; text-shadow: 0 0 6px rgba(255,255,255,.8); }
+body.minimal #bar { padding-top: 0; gap: 8px; }
+body.minimal #hand { border: 0 !important; border-radius: 22px; background: rgba(252,248,240,.92) !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; padding: 6px 12px; }
+body.minimal #hand .mine { border: 0; padding: 0 4px; }
+body.minimal #hand .mine .stat:not(.s-points) { display: none; }
+body.minimal .btn.act, body.minimal .btn.act.ghost { border: 0 !important; border-image: none !important; border-radius: 18px; background: rgba(252,248,240,.92) !important; color: #2e2419 !important; text-shadow: none !important; box-shadow: 0 1px 3px rgba(0,0,0,.12) !important; filter: none; }
+body.minimal .btn.act .ico { width: 22px !important; height: 22px !important; }
+body.minimal .btn.act.end, body.minimal .btn.act.wide { background: #dc5a37 !important; color: #fff !important; border-radius: 999px; font-weight: 700; }
+body.minimal .btn.act.off, body.minimal .btn.act:disabled { opacity: .5; }
+body.minimal .btn.act.on { box-shadow: 0 0 0 3px #dc5a37 !important; outline: 0; }
+body.minimal #pirates { border-radius: 999px; }
+body.minimal .stat .ico svg { fill: #d08a1e; }
+body.minimal #mid > #hint { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body.minimal #hand { flex-wrap: nowrap !important; align-items: center; gap: 6px; }
+body.minimal #hand .mine { order: -1; flex: none; display: flex; align-items: center; gap: 4px; min-height: 0; padding: 0 8px 0 0; border-right: 1px solid rgba(0,0,0,.12) !important; }
+body.minimal #hand .res-row { flex: 1 1 auto; flex-basis: auto !important; gap: 2px; }
+body.minimal #hand .have .ico { width: 26px !important; height: 26px !important; }
+body.minimal #hand .have b { font-size: 17px; }
+
+/* podrobné rozložení: řádek nápovědy zpátky na liště s jejím podkladem */
+#bar > #hint { position: static; }

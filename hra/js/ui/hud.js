@@ -140,6 +140,9 @@ export function createGame(root, S) {
     }
 
     // ---------- tlačítka ----------
+    // řádek nápovědy: v podrobném rozložení na liště, jinak na moři nad ní
+    const hp = theme.compact ? root.querySelector('#mid') : root.querySelector('#bar');
+    if (hp && el.hint.parentNode !== hp) theme.compact ? hp.append(el.hint) : hp.prepend(el.hint);
     clear(el.actions); el.actions.classList.toggle('ext', !!v.ext && !theme.compact); // rozšíření: 5 tlačítek ve 2. řádku
     el.actions.classList.toggle('compact', theme.compact);
     const btn = (id, label, on, click, cls = '') => h('button', { class: 'btn act ' + cls, id: 'a-' + id, disabled: !on, onclick: click }, label);

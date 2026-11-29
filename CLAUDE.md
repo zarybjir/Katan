@@ -252,10 +252,11 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
 - **Nastavení** je samostatný dialog (`settingsDialog` v `app.js`, z hlavní nabídky i z menu hry ☰; samostatné tlačítko ve hře zadavatel nechce): vzhled, spodní lišta,
   animace a zvuky, aktualizace. Spodní lišta má dvě rozložení (`so-set.layout`, `theme.compact`): **úsporné** (výchozí;
   Stavět / Obchod / Karty / Konec tahu, stavby se vybírají v dialogu Stavba, menu ☰ je nahoře vedle hráčů)
-  a **podrobné** (`layout: 'full'`, všechny stavby s cenami přímo). Úsporné je zároveň minimalistické (`body.compact`, poslední blok
-  ve `style.css`): lišty bez podkladu (moře až k okrajům), hráči jako pilulky s tečkou, jménem a body, ruka jedna
-  pilulka (body + suroviny), světlá zaoblená tlačítka, Konec tahu oranžová pilulka. Podrobné zůstává s podkladem. Platí pro oba vzhledy; test v prohlížeči běží v podrobném.
-- Řádek nápovědy (stav tahu, Ceník, poslední hod, `#hint`) leží na moři u spodního okraje mapy (`#mid`), ne na liště;
+  a **podrobné** (`layout: 'full'`, všechny stavby s cenami přímo). Třetí rozložení **minimalistické** (`layout: 'minimal'`, `body.minimal`,
+  blok ve `style.css`) je úsporné bez podkladu lišt (moře až k okrajům), hráči jako pilulky s tečkou, jménem a body, ruka jedna
+  pilulka (body + suroviny), světlá zaoblená tlačítka, Konec tahu oranžová pilulka. V podrobném je řádek nápovědy na liště (s jejím podkladem),
+  v úsporném a minimalistickém na moři. Platí pro oba vzhledy; test v prohlížeči běží v podrobném.
+- Řádek nápovědy (stav tahu, Ceník, poslední hod, `#hint`) leží v úsporném a minimalistickém rozložení na moři u spodního okraje mapy (`#mid`), v podrobném na liště;
   deník je nad ním. Spodní lišta má jen suroviny a tlačítka.
 - Tlačítka akcí jsou ve spodní liště vždy (i mimo vlastní tah, pak zašedlá), aby lišta nebyla prázdná.
 - Stavba: vybrat typ → zvýrazní se dovolená místa → klepnutí umístí. Drahé nebo nevratné akce

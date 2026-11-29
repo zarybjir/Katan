@@ -29,7 +29,8 @@ const saveSettings = () => store.set('so-set', settings);
 saveSettings();
 
 // vzhled: malovaný (výchozí) nebo jednoduchý; přepíná se v hlavní nabídce
-const applyTheme = () => { theme.flat = settings.theme === 'flat'; theme.compact = settings.layout !== 'full'; document.body.classList.toggle('flat', theme.flat); document.body.classList.toggle('compact', theme.compact); };
+const applyTheme = () => { theme.flat = settings.theme === 'flat'; theme.compact = settings.layout !== 'full'; theme.minimal = settings.layout === 'minimal';
+  document.body.classList.toggle('flat', theme.flat); document.body.classList.toggle('compact', theme.compact); document.body.classList.toggle('minimal', theme.minimal); };
 applyTheme();
 
 // ---------- nastavení ----------
@@ -39,8 +40,8 @@ function settingsDialog() {
   const pick = (id, label, cur, opts, set) => h('label', null, label, h('div', { class: 'row' }, opts.map(([k, t]) => h('button', { class: 'btn small' + (cur === k ? ' on' : ''), ['data-' + id]: k, onclick: () => { set(k); redraw(); } }, t))));
   const m = modal('Nastavení', h('div', { class: 'col' },
     pick('theme', 'Vzhled', settings.theme === 'flat' ? 'flat' : 'paint', [['paint', 'Malovaný'], ['flat', 'Jednoduchý']], k => { settings.theme = k; }),
-    pick('layout', 'Spodní lišta', settings.layout === 'full' ? 'full' : 'compact', [['compact', 'Úsporná'], ['full', 'Podrobná']], k => { settings.layout = k; }),
-    h('p', { class: 'dim' }, 'Úsporná lišta má čtyři tlačítka a stavby se vybírají v dialogu Stavět. Podrobná ukazuje všechny stavby s cenami přímo.'),
+    pick('layout', 'Rozložení', ['full', 'minimal'].includes(settings.layout) ? settings.layout : 'compact', [['compact', 'Úsporné'], ['minimal', 'Minimalistické'], ['full', 'Podrobné']], k => { settings.layout = k; }),
+    h('p', { class: 'dim' }, 'Úsporné a minimalistické mají čtyři tlačítka a stavby se vybírají v dialogu Stavět; minimalistické je bez podkladu lišt. Podrobné ukazuje všechny stavby s cenami přímo.'),
     h('button', { class: 'btn', id: 'g-anim', onclick: () => { m.close(); animDialog(settings.anim, saveSettings); } }, 'Animace a zvuky'),
     android && h('button', { class: 'btn ghost', onclick: () => { m.close(); checkUpdate(true); } }, 'Zkontrolovat aktualizace')));
 }

@@ -23,7 +23,7 @@ const BG = { ...RES_COLOR, road: '#7a5a33', settle: '#7a5a33', city: '#7a5a33', 
 // suroviny a banka mají malované obrázky v gfx/, ostatní ukazatele zůstávají jako SVG
 // vzhled: flat = jednoduchá grafika (ploché barvy a kreslené ikonky místo malovaných obrázků)
 // compact = úsporné rozložení spodní lišty (Stavět / Obchod / Karty / Konec tahu), výchozí
-export const theme = { flat: false, compact: true };
+export const theme = { flat: false, compact: true, minimal: false };
 const IMG = { wood: 'res-wood', stone: 'res-stone', grain: 'res-grain', sheep: 'res-sheep', brick: 'res-brick', road: 'obj-road', settle: 'obj-settle', city: 'obj-city', card: 'obj-card' }; // banka je kreslená ikona
 export function icon(kind, size = 22) {
   const s = document.createElement('span');
