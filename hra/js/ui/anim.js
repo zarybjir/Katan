@@ -48,14 +48,22 @@ export function dice(d) {
 let gen = 0;
 export const after = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
 export function stopFx() {
-  gen++; queue.length = 0; showing = false;
+  gen++; queue.length = 0; showing = false; if (flyHook) flyHook.reset(); // rozpracované lety se zahodí
   for (const id of ['fx', 'bn']) { const el = document.getElementById(id); if (el) el.replaceChildren(); }
 }
 
 // ---------- přelet ikonky ----------
 const center = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 const live = el => el && el.isConnected; // obrazovka se mezitím mohla změnit (konec hry, odchod)
-function fly(kind, from, to, delay, demo) {
+// háček pro zobrazení počtů: surovina se hráči odečte, až z něj odletí, a přičte, až k němu doletí.
+// flyHook = { who(prvek) → hráč nebo null, add(hráč, druh, d), reset() }; hráč se určí hned při startu letu,
+// protože prvek se do doletu může překreslit.
+let flyHook = null;
+export const setFlyHook = f => { flyHook = f; };
+function fly(kind, from, to, delay, demo, se, de) {
+  const H = flyHook, ps = H && se ? H.who(se) : null, pd = H && de ? H.who(de) : null;
+  if (ps !== null) { H.add(ps, kind, +1); after(() => H.add(ps, kind, -1), delay); } // dokud neodletí, zůstává v počtu
+  if (pd !== null) { H.add(pd, kind, -1); after(() => H.add(pd, kind, +1), delay + FLY); } // dokud nedoletí, v počtu chybí
   const ic = icon(kind, 30);
   ic.classList.add('fly'); if (demo) ic.classList.add('demo');
   ic.style.left = from.x - 15 + 'px'; ic.style.top = from.y - 15 + 'px'; ic.style.opacity = '0';
@@ -85,7 +93,7 @@ export function deal(gains, srcOf, dst, ding) {
     const src = srcOf(p, r);
     if (!src.length) continue;
     const from = src[i % src.length], delay = GAP * k++;
-    fly(r, from, center(to), delay);
+    fly(r, from, center(to), delay, false, null, to);
     pulse(to, delay + FLY, ding && (() => ding(r)));
   }
 }
@@ -98,7 +106,7 @@ export function bankFlow(el, kinds, toBank, delay0 = 0, ding) {
   const a = center(el), b = center(bank);
   kinds.forEach((k, i) => {
     const d = delay0 + GAP * i;
-    fly(k, toBank ? a : b, toBank ? b : a, d);
+    fly(k, toBank ? a : b, toBank ? b : a, d, false, toBank ? el : null, toBank ? null : el);
     pulse(toBank ? bank : el, d + FLY, ding && (() => ding(k)));
   });
 }
@@ -106,7 +114,7 @@ export function bankFlow(el, kinds, toBank, delay0 = 0, ding) {
 export function between(a, b, kinds, delay0 = 0, ding) {
   if (!live(a) || !live(b) || !kinds.length) return;
   const p = center(a), q = center(b);
-  kinds.forEach((k, i) => { const d = delay0 + GAP * i; fly(k, p, q, d); pulse(b, d + FLY, ding && (() => ding(k))); });
+  kinds.forEach((k, i) => { const d = delay0 + GAP * i; fly(k, p, q, d, false, a, b); pulse(b, d + FLY, ding && (() => ding(k))); });
 }
 
 // ---------- odhalení karty výpravy ----------

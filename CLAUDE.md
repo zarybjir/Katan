@@ -165,7 +165,8 @@ prohlížeč, WebView i Node v testech.
   `hud.js` (herní obrazovka: hráči, ruka, tlačítka akcí, deník), `trade.js` (dialogy obchodu,
   odhození a výprav), `menu.js` (nabídka, založení hry, připojení, lobby), `text.js` (věty do
   deníku), `dom.js` (`h()`, dialogy, značky hráčů), `icons.js` (SVG ikonky surovin a ukazatelů),
-  `anim.js` (přelety surovin vždy z/do políčka dané suroviny v ruce, u soupeřů ze štítku; odložené kroky
+  `anim.js` (přelety surovin vždy z/do políčka dané suroviny v ruce, u soupeřů ze štítku; zobrazený počet se
+  mění až s odletem/doletem (`setFlyHook`, posun `off` v `hud.js`); odložené kroky
   přes `after()`, `stopFx()` při odchodu ze hry vše zastaví; hod kostkami, rozdávání surovin z dílků, suroviny do banky a z banky – ikonka banky
   vpravo nahoře na mapě; jen vizuální vrstva `#fx`,
   stav se mění hned; zapínají se v nastavení `so-set.anim`; rychlost letu surovin `so-set.anim.speed`

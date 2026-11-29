@@ -4,7 +4,7 @@ import { h, clear, modal, closeModals, toast, pc, dot, setColors } from './dom.j
 import { createBoard } from './board.js';
 import { icon, resIcons } from './icons.js';
 import { pirateBadge, guardDialog, guildPick, sayExt, EXT_KIND, EXT_COST } from '../ext/straze-ui.js'; // rozšíření
-import { dice, deal, bankFlow, between, banner, cardShow, expand, sources, animDialog, setSpeed, after, PIPS, FLY, GAP, DICE_ROLL } from './anim.js';
+import { dice, deal, bankFlow, between, banner, cardShow, expand, sources, animDialog, setSpeed, after, setFlyHook, PIPS, FLY, GAP, DICE_ROLL } from './anim.js';
 import { sfx, snd } from './sound.js';
 import { resTile, tradeDialog, respondDialog, offerDialog, discardDialog, cardsDialog } from './trade.js';
 import { fmtRes } from './text.js';
@@ -18,6 +18,22 @@ export function createGame(root, S) {
     hint: h('div', { id: 'hint' }), hand: h('div', { id: 'hand' }), actions: h('div', { id: 'actions' }), pass: h('div', { id: 'pass' }),
   };
   clear(root).append(el.players, h('div', { id: 'mid' }, el.cv, el.log, h('div', { id: 'bank', title: 'banka' }, icon('bank', 30))), h('div', { id: 'bar' }, el.hint, el.hand, el.actions), el.pass);
+  // ---------- zobrazené počty surovin ----------
+  // off[p][r]: o kolik se zobrazený počet liší od skutečného, dokud suroviny letí (r = 'cards' u skrytých karet)
+  let off = {};
+  const o = (p, r) => (off[p] && off[p][r]) || 0;
+  const oN = p => Object.values(off[p] || {}).reduce((a, x) => a + x, 0);
+  setFlyHook({
+    who: el => { const c = el.closest('.chip[data-p]'); if (c) return +c.dataset.p; const v = S.view(); return v && v.you >= 0 && el.closest('#hand') ? v.you : null; },
+    add: (p, k, d) => { (off[p] || (off[p] = {}))[k] = o(p, k) + d; refreshCounts(); },
+    reset: () => { off = {}; },
+  });
+  function refreshCounts() {
+    const v = S.view(); if (!v) return;
+    const me = v.you, mine = v.players[me];
+    if (mine && mine.hand) document.querySelectorAll('#hand .have[data-res]').forEach(e => { const r = e.dataset.res, n = Math.max(0, mine.hand[r] + o(me, r)); e.lastChild.textContent = n; e.classList.toggle('zero', !n); });
+    document.querySelectorAll('[data-hn]').forEach(e => { const p = +e.dataset.hn; e.lastChild.textContent = Math.max(0, v.players[p].handN + oN(p)); });
+  }
   const board = createBoard(el.cv, pick, d => toast('Dotyk na mapě zachytil prvek ' + d));
   const G = { update, board };
 
@@ -76,8 +92,8 @@ export function createGame(root, S) {
     // nahoře soupeři (divák vidí všechny), dole vlastní pruh se surovinami
     const tag = (s, i) => s.kind === 'bot' ? ' ·bot' : s.away ? ' ·bot' : s.online === false ? ' ·odpojeno' : '';
     const waits = i => v.phase !== 'end' && (i === v.turn || !!(v.discard && v.discard[i]));
-    const stat = (kind, n, title) => h('span', { class: 'stat', title }, icon(kind, 18), h('b', null, String(n)));
-    const stats = (p, i) => [stat('cards', p.handN, 'karty surovin'), stat('special', p.cardN, 'výpravy'), stat('guard', p.guards, 'zahrané hlídky'), stat('points', p.pts, 'body'),
+    const stat = (kind, n, title, p) => h('span', { class: 'stat', title, 'data-hn': kind === 'cards' ? p : null }, icon(kind, 18), h('b', null, String(kind === 'cards' ? Math.max(0, n + oN(p)) : n)));
+    const stats = (p, i) => [stat('cards', p.handN, 'karty surovin', i), stat('special', p.cardN, 'výpravy'), stat('guard', p.guards, 'zahrané hlídky'), stat('points', p.pts, 'body'),
       v.long === i && h('span', { class: 'bonus', title: 'nejdelší cesta' }, '⟿'), v.guard === i && h('span', { class: 'bonus', title: 'nejvíc hlídek' }, '⛨')];
     clear(el.players);
     v.players.forEach((p, i) => {
@@ -119,7 +135,7 @@ export function createGame(root, S) {
     el.hand.className = waits(me) ? 'turn' : '';
     if (mine && mine.hand) {
       el.hand.style.setProperty('--c', pc(me));
-      el.hand.append(h('div', { class: 'res-row' }, RES.map(r => h('span', { class: 'have' + (mine.hand[r] ? '' : ' zero'), 'data-res': r }, icon(r, 30), h('b', null, String(mine.hand[r]))))),
+      el.hand.append(h('div', { class: 'res-row' }, RES.map(r => { const n = Math.max(0, mine.hand[r] + o(me, r)); return h('span', { class: 'have' + (n ? '' : ' zero'), 'data-res': r }, icon(r, 30), h('b', null, String(n))); })),
         h('button', { class: 'mine', onclick: () => playerInfo(v, me) }, dot(me), stats(mine, me)));
     }
 

@@ -84,6 +84,8 @@ try {
   await p.screenshot({ path: join(out, 'cenik.png') }); await p.mouse.click(5, 5);
   await p.click('#a-trade'); await p.click('.box .row .res[data-res=stone]:not([disabled])'); await p.locator('.box .row').nth(1).locator('.res[data-res=grain]').click(); await p.click('#bank-go');
   await until(p, async () => (await view(p)).hand.grain === 7, 'směna s bankou přes dialog');
+  // zobrazené počty se mění až s doletem surovin, po doletu musí sedět se skutečností
+  await until(p, async () => p.evaluate(() => { const v = __so.S.view(); return [...document.querySelectorAll('#hand .have[data-res]')].every(e => +e.lastChild.textContent === v.players[v.you].hand[e.dataset.res]); }), 'počty v ruce po doletu surovin', 12000);
   const roads = (await view(p)).roads;
   await p.click('#a-road');
   v = await view(p);
