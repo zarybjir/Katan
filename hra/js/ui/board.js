@@ -158,7 +158,7 @@ export function createBoard(cv, onPick, onStray) {
     // bouře
     if (v.storm >= 0) {
       const hx = v.map.hexes[v.storm], c = hexXY(hx.q, hx.r), st = sprite('hlidka'); // figurka hlídky stojí na dílku
-      if (st) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 0.1 * B.cam.k * dpr; ctx.shadowOffsetY = 0.04 * B.cam.k * dpr; ctx.drawImage(st, c.x - 0.62, c.y - 1.0, 1.24, 1.24); ctx.restore(); }
+      if (st) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 0.1 * B.cam.k * dpr; ctx.shadowOffsetY = 0.04 * B.cam.k * dpr; ctx.drawImage(st, c.x - 0.55, c.y - 0.72, 1.1, 1.1); ctx.restore(); }
       else cloud(c.x, c.y + 0.05);
     }
     // cesty
