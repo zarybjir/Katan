@@ -460,3 +460,4 @@ body.flat .seat { background: #fffaf0; border: 1px solid #e3d5b8; border-radius:
 #mid > #hint > .grow { flex: 0 1 auto; margin-right: auto; padding: 6px 12px; border-radius: 12px; background: rgba(250,243,228,.92); box-shadow: 0 2px 6px rgba(0,0,0,.2); font-size: 15px; line-height: 1.25; }
 #mid > #log { bottom: 58px; }
 body.flat #mid > #hint > .grow { background: #fffaf0; border: 1px solid #e3d5b8; }
+#a-set { min-width: 40px; padding: 4px 8px; font-size: 18px; }
