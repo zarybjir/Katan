@@ -29,7 +29,11 @@ let stack = [];
 export function modal(title, body, o = {}) {
   const close = () => { wrap.remove(); stack = stack.filter(x => x !== api); };
   const box = h('div', { class: 'box' }, title && h('h2', null, title), body);
-  const wrap = h('div', { class: 'modal' + (o.cls ? ' ' + o.cls : ''), onclick: e => { if (e.target === wrap && !o.sticky) close(); } }, box);
+  // klepnutí mimo okno dialog zavře – ale jen klepnutí, které na pozadí dialogu i začalo. Po dotyku na
+  // mapu přijde ještě událost click na stejném místě; dialog otevřený tímto dotykem by jinak hned zmizel.
+  let down = false;
+  const wrap = h('div', { class: 'modal' + (o.cls ? ' ' + o.cls : ''), onpointerdown: e => { down = e.target === wrap; },
+    onclick: e => { if (e.target === wrap && !o.sticky && down) close(); down = false; } }, box);
   const api = { close, sticky: !!o.sticky, key: o.key };
   document.body.append(wrap); stack.push(api);
   return api;

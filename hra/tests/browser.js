@@ -110,6 +110,10 @@ try {
   await p.click('#a-end');
   await until(p, async () => { await step(p); return (await view(p)).turnNo >= 9; }, 'několik kol hry', 60000);
   ok((await p.locator('#log div').count()) > 0, 'deník je prázdný');
+  // dialog se nesmí zavřít tím samým klepnutím, které ho otevřelo (dotyk na mapu mimo střed obrazovky)
+  await p.evaluate(async () => { const m = await import('./js/ui/dom.js'); m.modal('Zkouška', 'text'); });
+  await p.evaluate(() => document.querySelector('.modal').click()); ok((await p.locator('.modal').count()) === 1, 'dialog se zavřel klepnutím, které ho otevřelo');
+  await p.mouse.click(5, 5); ok((await p.locator('.modal').count()) === 0, 'dialog nejde zavřít klepnutím vedle');
   // uložená hra jde obnovit
   await until(p, async () => { // do cesty může vstoupit nabídka obchodu od bota
     await step(p);
