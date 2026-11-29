@@ -171,7 +171,7 @@ prohlížeč, WebView i Node v testech.
   mění až s odletem/doletem (`setFlyHook`, posun `off` v `hud.js`); odložené kroky
   přes `after()`, `stopFx()` při odchodu ze hry vše zastaví; hod kostkami, rozdávání surovin z dílků, suroviny do banky a z banky – ikonka banky
   vpravo nahoře na mapě; jen vizuální vrstva `#fx`,
-  suroviny z hodu se rezervují hned při hodu a přičtou až s doletem žetonu; volitelné bubliny se stavbami a obchody soupeřů
+  suroviny z hodu se rezervují hned při hodu a přičtou až s doletem žetonu; volitelné bubliny s akcemi soupeřů (bez hodů a zisků)
   `notice()` (`so-set.anim.acts`, výchozí vypnuto);
   stav se mění hned; zapínají se v nastavení `so-set.anim`; rychlost letu surovin `so-set.anim.speed`
   = `fast`/`mid`/`slow`, tabulka `SPEEDS` v `anim.js`). Animace spouští `G.animate(události)`
