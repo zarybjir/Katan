@@ -385,7 +385,7 @@ export function createBoard(cv, onPick, onStray) {
   const stray = e => {
     if (!cv.isConnected) { document.removeEventListener('pointerdown', stray, true); document.removeEventListener('pointerup', stray, true); return; }
     const el = e.target;
-    if (el === cv || !(el instanceof Element) || el.closest('.modal, #pass, .dice-fx, #log, button, input, select, .screen')) { sd = null; return; }
+    if (el === cv || !(el instanceof Element) || el.closest('.modal, #pass, .dice-fx, #log, #hint, button, input, select, .screen')) { sd = null; return; }
     const r = cv.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { sd = null; return; }
     if (e.type === 'pointerdown') { sd = { x: e.clientX, y: e.clientY }; return; }

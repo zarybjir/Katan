@@ -253,6 +253,8 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
   animace a zvuky, aktualizace. Spodní lišta má dvě rozložení (`so-set.layout`, `theme.compact`): **úsporné** (výchozí;
   Stavět / Obchod / Karty / Konec tahu, stavby se vybírají v dialogu Stavba, menu ☰ je nahoře vedle hráčů)
   a **podrobné** (`layout: 'full'`, všechny stavby s cenami přímo). Platí pro oba vzhledy; test v prohlížeči běží v podrobném.
+- Řádek nápovědy (stav tahu, Ceník, poslední hod, `#hint`) leží na moři u spodního okraje mapy (`#mid`), ne na liště;
+  deník je nad ním. Spodní lišta má jen suroviny a tlačítka.
 - Tlačítka akcí jsou ve spodní liště vždy (i mimo vlastní tah, pak zašedlá), aby lišta nebyla prázdná.
 - Stavba: vybrat typ → zvýrazní se dovolená místa → klepnutí umístí. Drahé nebo nevratné akce
   (město, odhození karet) se potvrzují, ostatní ne.
