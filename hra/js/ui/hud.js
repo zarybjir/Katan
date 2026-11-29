@@ -17,7 +17,7 @@ export function createGame(root, S) {
     hint: h('div', { id: 'hint' }), hand: h('div', { id: 'hand' }), actions: h('div', { id: 'actions' }), pass: h('div', { id: 'pass' }),
   };
   clear(root).append(el.players, h('div', { id: 'mid' }, el.cv, el.log, h('div', { id: 'bank', title: 'banka' }, icon('bank', 30))), h('div', { id: 'bar' }, el.hint, el.hand, el.actions), el.pass);
-  const board = createBoard(el.cv, pick);
+  const board = createBoard(el.cv, pick, d => toast('Dotyk na mapě zachytil prvek ' + d));
   const G = { update, board };
 
   const act = a => { mode = null; S.act(a); };

@@ -58,7 +58,7 @@ const INK = '#1d2a38';
 const S3W = Math.sqrt(3); // šířka dílku (špičkou nahoru) při výšce 2
 const HEX_TILES = false; // hotové šestiúhelníkové dílky z gfx/hex-*.webp
 
-export function createBoard(cv, onPick) {
+export function createBoard(cv, onPick, onStray) {
   const ctx = cv.getContext('2d');
   const B = { v: null, g: null, targets: null, cam: { x: 0, y: 0, k: 40 }, fitted: false, mark: null };
   waiting.add(B);
@@ -374,6 +374,23 @@ export function createBoard(cv, onPick) {
     if (!best) for (const i of t.h || []) { const hx = B.v.map.hexes[i], c = hexXY(hx.q, hx.r); if (Math.hypot(c.x - w.x, c.y - w.y) < 0.87) best = { type: 'h', id: i }; }
     onPick(best); // null = klepnutí mimo nabízená místa
   }
+  // pojistka: dotyk v ploše mapy, který zachytil jiný prvek než mapa (neviditelná vrstva nad ní),
+  // se vyhodnotí stejně jako klepnutí na mapu a ohlásí se (onStray), aby šla příčina dohledat
+  let sd = null;
+  const stray = e => {
+    if (!cv.isConnected) { document.removeEventListener('pointerdown', stray, true); document.removeEventListener('pointerup', stray, true); return; }
+    const el = e.target;
+    if (el === cv || !(el instanceof Element) || el.closest('.modal, #pass, .dice-fx, #log, button, input, select, .screen')) { sd = null; return; }
+    const r = cv.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { sd = null; return; }
+    if (e.type === 'pointerdown') { sd = { x: e.clientX, y: e.clientY }; return; }
+    if (sd && Math.hypot(e.clientX - sd.x, e.clientY - sd.y) <= SLOP) {
+      if (onStray) onStray((el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.split(' ').join('.') : '') || el.tagName);
+      tap(sd.x, sd.y);
+    }
+    sd = null;
+  };
+  document.addEventListener('pointerdown', stray, true); document.addEventListener('pointerup', stray, true);
   new ResizeObserver(B.resize).observe(cv);
   return B;
 }
