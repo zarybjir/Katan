@@ -35,6 +35,8 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
   dostatečné obrany, a cechy ve městech s trvalou výhodou (kupecký, stavitelský, učenecký).
   Ovládá se tlačítkem Stráže; stav flotily ukazuje kotva pod bankou.
 
+- Dva vzhledy: malovaný a jednoduchý (ploché barvy a kreslené ikonky); přepíná se v hlavní nabídce.
+
 ## Pravidla ve zkratce
 
 - Krajiny: les, pastvina a pole po 4, hliniště a skály po 3, jedna pustina (na větších mapách

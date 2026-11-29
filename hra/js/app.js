@@ -11,6 +11,7 @@ import { createGame } from './ui/hud.js';
 import { describe } from './ui/text.js';
 import { checkUpdate } from './update.js';
 import { ANIM_DEF, animDialog, stopFx } from './ui/anim.js';
+import { theme } from './ui/icons.js';
 import { h, clear, modal, toast, topModal, closeModals } from './ui/dom.js';
 
 const $screen = document.getElementById('screen'), $game = document.getElementById('game');
@@ -27,6 +28,10 @@ if (!settings.token) settings.token = newToken();
 const saveSettings = () => store.set('so-set', settings);
 saveSettings();
 
+// vzhled: malovaný (výchozí) nebo jednoduchý; přepíná se v hlavní nabídce
+const applyTheme = () => { theme.flat = settings.theme === 'flat'; document.body.classList.toggle('flat', theme.flat); };
+applyTheme();
+
 let S = null; // běžící relace (hostitel nebo klient)
 const A = {
   settings, saveSettings, lan: lanAvailable(), version: android ? android.version() : '',
@@ -34,6 +39,7 @@ const A = {
   newGame: () => showSetup($screen, A, hostGame, menu),
   join: joinScreen,
   update: () => checkUpdate(true),
+  toggleTheme: () => { settings.theme = settings.theme === 'flat' ? 'paint' : 'flat'; saveSettings(); applyTheme(); menu(); },
   anim: () => animDialog(settings.anim, saveSettings),
   resume: () => { const r = store.get('so-host'); if (r) hostGame(null, r); },
 };

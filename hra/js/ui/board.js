@@ -26,6 +26,7 @@ function tinted(name, color) {
 }
 // samostatné obrázky (bouře); načtou se jednou, do té doby se kreslí náhradní tvar
 function sprite(name, ext = 'webp') {
+  if (theme.flat && !name.startsWith('cech-')) return null; // jednoduchý vzhled: kreslené tvary místo obrázků
   let img = IMG[name];
   if (!img) { img = IMG[name] = new Image(); img.onload = () => { for (const B of waiting) B.draw(); }; img.src = 'gfx/' + name + '.' + ext; }
   return img.complete && img.naturalWidth ? img : null;
@@ -34,7 +35,7 @@ function sprite(name, ext = 'webp') {
 const IMG = {}, waiting = new Set();
 function texture(t, q, r) {
   const list = TERRAIN_GFX[t];
-  if (!list || !list.length) return null;
+  if (theme.flat || !list || !list.length) return null;
   const h = Math.abs(q * 73856093 ^ r * 19349663), name = list[h % list.length];
   let img = IMG[name];
   if (!img) {
@@ -52,6 +53,7 @@ function texture(t, q, r) {
   return { img: f ? IMG[key] : img, h };
 }
 import { pc } from './dom.js';
+import { theme } from './icons.js';
 import { drawTowers } from '../ext/straze-ui.js'; // rozšíření
 
 const INK = '#1d2a38';
@@ -186,7 +188,7 @@ export function createBoard(cv, onPick, onStray) {
     const pg = ctx.createRadialGradient(x - 0.08, y - 0.1, 0.02, x, y, r);
     pg.addColorStop(0, '#fbf3dc'); pg.addColorStop(1, '#ead9ae');
     ctx.save();
-    ctx.globalAlpha = 0.75; // podklad průhledný na 25 %, aby žeton nerušil krajinu
+    ctx.globalAlpha = theme.flat ? 1 : 0.75; // podklad průhledný na 25 %, aby žeton nerušil krajinu (v jednoduchém vzhledu plný)
     ctx.beginPath(); ctx.arc(x, y, r * 0.9, 0, 7); ctx.fillStyle = pg; ctx.fill();
     ctx.restore();
     ctx.save(); ctx.shadowColor = 'rgba(255,248,225,.9)'; ctx.shadowBlur = 0.06 * B.cam.k * dpr; // světlá záře kolem čísla pro čitelnost
@@ -286,7 +288,7 @@ export function createBoard(cv, onPick, onStray) {
       ctx.drawImage(fig, X, Y, s, s);
       return;
     }
-    const s = city ? 0.3 : 0.21;
+    const s = city ? 0.38 : 0.28; // kreslená figurka (jednoduchý vzhled nebo než se načte obrázek)
     ctx.beginPath();
     if (city) { ctx.moveTo(x - s, y + s * 0.8); ctx.lineTo(x - s, y - s * 0.2); ctx.lineTo(x - s * 0.1, y - s * 0.2); ctx.lineTo(x - s * 0.1, y - s * 0.7); ctx.lineTo(x + s * 0.45, y - s * 1.25); ctx.lineTo(x + s, y - s * 0.7); ctx.lineTo(x + s, y + s * 0.8); }
     else { ctx.moveTo(x - s, y + s * 0.85); ctx.lineTo(x - s, y - s * 0.15); ctx.lineTo(x, y - s * 1.05); ctx.lineTo(x + s, y - s * 0.15); ctx.lineTo(x + s, y + s * 0.85); }
