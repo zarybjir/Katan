@@ -1,7 +1,7 @@
 // ---------- Rozšíření „Stráže a cechy“ (rozhraní) ----------
 // Kreslení věží, ukazatel pirátů, dialog Stráže, výběr cechu, texty do deníku a hlášky.
 import { h, modal, pc } from '../ui/dom.js';
-import { resIcons } from '../ui/icons.js';
+import { resIcons, theme } from '../ui/icons.js';
 import { RES_NAME } from '../data.js';
 import { STRAZE, GUILDS, GUILD_TEXT } from './straze.js';
 
@@ -33,7 +33,7 @@ export function drawTowers(ctx, v, g, fig, img, k) {
 // ukazatel flotily pod ikonou banky
 export function pirateBadge(v) {
   const n = v.ext.pirates, of = STRAZE.pirateSteps;
-  return h('div', { id: 'pirates', title: 'Pirátská flotila: při plném počtu zaútočí' }, h('img', { src: 'gfx/pirati.webp', alt: '' }), h('b', null, `${n}/${of}`));
+  return h('div', { id: 'pirates', title: 'Pirátská flotila: při plném počtu zaútočí' }, h('img', { src: `gfx/${theme.flat ? 'f-' : ''}pirati.webp`, alt: '' }), h('b', null, `${n}/${of}`));
 }
 
 // dialog Stráže: věž, vylepšení, cech a přehled obrany

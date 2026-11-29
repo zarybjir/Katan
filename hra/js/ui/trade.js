@@ -2,13 +2,13 @@
 import { h, clear, modal, pc, dot } from './dom.js';
 import { RES, RES_NAME, RES_COLOR, CARDS, CARD_TEXT, COLORS } from '../data.js';
 import { fmtRes } from './text.js';
-import { icon, resIcons } from './icons.js';
+import { icon, resIcons, theme } from './icons.js';
 
 export const resTile = (r, n, o = {}) => h('button', { class: 'res' + (o.on ? ' on' : ''), style: `--c:${RES_COLOR[r]}`, disabled: !!o.off, 'data-res': r, title: RES_NAME[r], onclick: o.click || null },
   icon(r, 30), h('b', null, String(n)));
 
 // karta výpravy: zarámovaný obrázek v horní polovině, název a popis v dolní
-export const cardEl = (c, extra) => h('div', { class: 'vcard', 'data-kind': c }, h('div', { class: 'vart' }, h('img', { src: `gfx/karta-${c}.jpg`, alt: '' })),
+export const cardEl = (c, extra) => h('div', { class: 'vcard', 'data-kind': c }, h('div', { class: 'vart' }, h('img', { src: `gfx/${theme.flat ? 'f-' : ''}karta-${c}.jpg`, alt: '' })),
   h('div', { class: 'vtxt' }, h('b', null, CARDS[c]), h('p', null, CARD_TEXT[c]), extra));
 
 // výběr počtů surovin: max(r) omezuje, limit = nejvyšší součet

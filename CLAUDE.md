@@ -268,9 +268,11 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
   tlačítka akcí malovaná ořechová deska (`btn-orech.webp`, `border-image`) se světlým písmem, Konec tahu a Hodit kostkami tatáž deska v medové barvě (`btn-med.webp`), moře je světlý klidný obrázek `more-svetle.jpg` (ne `more.jpg`), banka je kreslená SVG ikona. Malované
   obrázky `drevo-*.jpg`, `btn-*.webp`, `more.jpg`, `banka.webp` zůstávají v repu, ale nepoužívají se.
 - Druhý, **jednoduchý vzhled** (přepínač „Vzhled“ v hlavní nabídce, `so-set.theme = 'flat'`, `theme.flat` v `icons.js`,
-  třída `body.flat`): dílky plochou barvou se značkou, kreslené figurky a ikonky místo malovaných obrázků
-  (`sprite()` a `texture()` v `board.js` vracejí null), ploché zaoblené lišty, tlačítka a dialogy (blok
-  `body.flat` ve `style.css`). Moře zůstává stejné. Každou změnu vzhledu zkontroluj v obou režimech.
+  třída `body.flat`): vlastní sada plochých obrázků `gfx/f-*` (krajiny `f-les…`, žetony `f-res-*`, `f-obj-*`, figurky `f-osada`, `f-mesto`,
+  `f-vez-1/2`, `f-cesta`, `f-boure`, `f-pirati`, karty `f-karta-*`, rám `f-karta-ram`, vzor panelů `f-vzor`);
+  přemapování je ve `FLAT`/`FLAT_GFX` v `board.js` a předponou `f-` v `icons.js`/`trade.js`. Lávky a lodičky se
+  kreslí tvarem. Lišty, tlačítka, formuláře a dialogy kreslí CSS (blok `body.flat` ve `style.css`).
+  Žetony se zeleným podkladem se klíčují vzdáleností od barvy pozadí, ne podle zeleného nádechu. Moře zůstává stejné. Každou změnu vzhledu zkontroluj v obou režimech.
 - Suroviny a stavby se v ceníku, obchodu, pravidlech a na tlačítkách ukazují symboly (`icon(k)`,
   `resIcons({...})` v `icons.js`), ne slovy. Karta výpravy (`cardEl` v `trade.js`) má zarámovaný
   obrázek nahoře a název s popisem dole; stejně se ukazuje v seznamu karet i při zahrání.

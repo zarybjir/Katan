@@ -27,10 +27,10 @@ const IMG = { wood: 'res-wood', stone: 'res-stone', grain: 'res-grain', sheep: '
 export function icon(kind, size = 22) {
   const s = document.createElement('span');
   s.className = 'ico';
-  if (IMG[kind] && !theme.flat) {
+  if (IMG[kind]) {
     s.classList.add('img');
     s.style.cssText = `width:${size}px;height:${size}px`;
-    s.innerHTML = `<img src="gfx/${IMG[kind]}.webp" alt="" draggable="false">`;
+    s.innerHTML = `<img src="gfx/${theme.flat ? 'f-' : ''}${IMG[kind]}.webp" alt="" draggable="false">`; // jednoduchý vzhled má vlastní sadu f-*
     return s;
   }
   s.style.cssText = `background:${BG[kind]};width:${size}px;height:${size}px`;

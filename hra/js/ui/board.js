@@ -6,7 +6,7 @@ import { TERRAIN_COLOR, TERRAIN_GFX, TERRAIN_HEX, TERRAIN_FILTER, RES_COLOR, PIP
 // figurky obarvené na barvu hráče: bílý obrázek × barva, předkreslené jednou na hráče
 const TINT = {};
 function tinted(name, color) {
-  const k = name + color;
+  const k = (theme.flat ? 'f' : '') + name + color;
   if (TINT[k]) return TINT[k];
   const img = sprite(name);
   if (!img) return null;
@@ -25,8 +25,11 @@ function tinted(name, color) {
   return (TINT[k] = d);
 }
 // samostatné obrázky (bouře); načtou se jednou, do té doby se kreslí náhradní tvar
+// obrázky jednoduchého vzhledu (ostatní – lávky, lodičky, spáry – se v něm nekreslí obrázkem)
+const FLAT = { 'fig-osada': 'f-osada', 'fig-mesto': 'f-mesto', 'fig-cesta': 'f-cesta', boure: 'f-boure', 'vez-1': 'f-vez-1', 'vez-2': 'f-vez-2' };
+const FLAT_GFX = { forest: ['f-les'], pasture: ['f-pastvina'], field: ['f-pole'], claypit: ['f-hliniste'], quarry: ['f-skaly'], waste: ['f-pustina'] };
 function sprite(name, ext = 'webp') {
-  if (theme.flat && !name.startsWith('cech-')) return null; // jednoduchý vzhled: kreslené tvary místo obrázků
+  if (theme.flat && !name.startsWith('cech-')) { name = FLAT[name] || (name.startsWith('res-') ? 'f-' + name : null); if (!name) return null; } // jednoduchý vzhled: vlastní sada f-*, ostatní se kreslí tvarem
   let img = IMG[name];
   if (!img) { img = IMG[name] = new Image(); img.onload = () => { for (const B of waiting) B.draw(); }; img.src = 'gfx/' + name + '.' + ext; }
   return img.complete && img.naturalWidth ? img : null;
@@ -34,8 +37,8 @@ function sprite(name, ext = 'webp') {
 // Načítají se jednou pro celou aplikaci; dokud nejsou načtené, dílek se kreslí barvou a značkou.
 const IMG = {}, waiting = new Set();
 function texture(t, q, r) {
-  const list = TERRAIN_GFX[t];
-  if (theme.flat || !list || !list.length) return null;
+  const list = (theme.flat ? FLAT_GFX : TERRAIN_GFX)[t];
+  if (!list || !list.length) return null;
   const h = Math.abs(q * 73856093 ^ r * 19349663), name = list[h % list.length];
   let img = IMG[name];
   if (!img) {
@@ -45,7 +48,7 @@ function texture(t, q, r) {
   }
   if (!(img.complete && img.naturalWidth)) return null;
   // úprava vzhledu krajiny (TERRAIN_FILTER), předpočítaná jednou do canvasu
-  const f = TERRAIN_FILTER[t], key = name + '|f';
+  const f = !theme.flat && TERRAIN_FILTER[t], key = name + '|f';
   if (f && !IMG[key]) {
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const x = c.getContext('2d'); if ('filter' in x) x.filter = f; x.drawImage(img, 0, 0); c.naturalWidth = c.width; IMG[key] = c;

@@ -432,4 +432,12 @@ body.flat .btn.small, body.flat #a-prices { background: #fffaf0; border: 1px sol
 body.flat .die, body.flat .dice .mini-die { background: #fff; border-radius: 22%; box-shadow: inset 0 -3px 0 #ddd, 0 0 0 1px #ccc; filter: none; }
 body.flat .die i.on, body.flat .dice .mini-die i.on { background: #2b1d0e; box-shadow: none; }
 body.flat #log { background: #fffaf0; border: 1px solid #e3d5b8; color: #2e2419; }
-body.flat .vcard::before { display: none; } body.flat .vcard { background: #fffaf0; border: 2px solid #e3d5b8; border-radius: 14px; }
+body.flat .vcard { aspect-ratio: 1283 / 1932; border-radius: 7% / 4.6%; }
+body.flat .vcard::before { background-image: url("gfx/f-karta-ram.webp"); }
+body.flat .vart { left: 10%; top: 6.5%; width: 80%; height: 37%; background: #dfe9e6; }
+body.flat .vtxt { top: 54%; left: 11%; right: 11%; bottom: 6%; }
+body.flat #players, body.flat #bar, body.flat .box, body.flat .screen { background: url("gfx/f-vzor.jpg") center / 300px repeat, #fbf5ea; }
+body.flat #a-cards, body.flat #a-trade, body.flat #a-ext { background: #fffaf0; color: #2e2419; box-shadow: 0 3px 0 #d8c8a8; border: 1px solid #d8c8a8; }
+body.flat .chip, body.flat #hand { box-shadow: 0 3px 0 #e3d5b8, 0 4px 10px rgba(80,60,30,.12); }
+body.flat input:not([type=checkbox]), body.flat select { background: #fffaf0; border: 1px solid #d8c8a8; border-radius: 12px; }
+body.flat .seat { background: #fffaf0; border: 1px solid #e3d5b8; border-radius: 14px; }
