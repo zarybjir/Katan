@@ -212,6 +212,7 @@ export function createGame(root, S) {
       S.away && S.away() && h('button', { class: 'btn', onclick: () => { m.close(); S.back(); } }, 'Převzít hru zpět od bota'),
       h('button', { class: 'btn', onclick: () => { m.close(); prices(S.view()); } }, 'Ceník'),
       h('button', { class: 'btn', onclick: () => { m.close(); rules(); } }, 'Pravidla'),
+      h('button', { class: 'btn', id: 'g-sums', onclick: () => { m.close(); sumsDialog(S.view()); } }, 'Četnost hodů'),
       h('button', { class: 'btn', id: 'g-set', onclick: () => { m.close(); S.settingsDialog(); } }, 'Nastavení'),
       h('button', { class: 'btn', onclick: () => { m.close(); board.moved = false; board.fit(); } }, 'Vystředit mapu'),
       h('button', { class: 'btn ghost', id: 'leave', onclick: () => { m.close(); const c = modal('Opustit hru', h('div', { class: 'col' }, h('p', null, S.host ? 'Hra zůstane uložená a půjde v ní pokračovat. Připojení hráči budou odpojeni.' : 'Do hry se lze vrátit přes nabídku Připojit se.'),
@@ -259,7 +260,7 @@ export function createGame(root, S) {
     const c = v.sums || Array(13).fill(0), n = c.reduce((a, b) => a + b, 0), exp = k => n * (6 - Math.abs(7 - k)) / 36;
     const max = Math.max(1, ...c.slice(2), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(exp));
     modal('Četnost hodů', h('div', { class: 'col' },
-      h('p', { class: 'dim' }, `Hodů celkem: ${n}. Čárka ukazuje, kolikrát by součet padl průměrně.`),
+      h('p', { class: 'dim' }, `Hodů: ${n}. Čárka = průměr.`),
       h('div', { class: 'sums' }, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => h('div', { class: 'sum-col' + (k === 6 || k === 8 ? ' hot' : '') },
         h('b', null, String(c[k])),
         h('div', { class: 'sum-bar' }, h('i', { style: `height:${c[k] / max * 100}%` }), h('u', { style: `bottom:${exp(k) / max * 100}%` })),

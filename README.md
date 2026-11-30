@@ -40,7 +40,7 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 
 - Volitelně bubliny s akcemi soupeřů (stavby, obchody, hlídka, krádeže, karty; bez hodů a zisků) (Nastavení → Animace a zvuky); po chvíli samy zmizí.
 
-- Po konci hry lze zobrazit četnost padlých součtů kostek s porovnáním s průměrem.
+- Četnost padlých součtů kostek s porovnáním s průměrem (menu ☰ během hry i po konci hry).
 
 ## Pravidla ve zkratce
 
