@@ -270,7 +270,14 @@ export function createGame(root, S) {
     const order = v.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.pts - a.p.pts);
     modal('Konec hry', h('div', { class: 'col' },
       h('p', null, `Vítězí ${v.players[v.winner].name}.`),
-      order.map(o => h('div', { class: 'line' }, dot(o.i), h('span', { class: 'grow' }, o.p.name), h('b', null, `${o.p.pts} b.`))),
+      // rozpis bodů: osady, města, bonusy, rozšíření a zbytek jsou objevy (karty s bodem)
+      h('table', { class: 'score' }, h('tr', null, h('th'), ...['Osady', 'Města', 'Cesta', 'Hlídky', ...(v.ext ? ['Obrana'] : []), 'Objevy', 'Celkem'].map(t => h('th', null, t))),
+        order.map(o => {
+          const b = Object.values(v.bld).filter(x => x.p === o.i), st = b.filter(x => !x.c).length, ct = b.length - st;
+          const lp = v.long === o.i ? RULES.longPts : 0, gp = v.guard === o.i ? RULES.guardPts : 0, xp = v.ext ? v.ext.vp[o.i] || 0 : 0;
+          const cells = [st, ct * 2, lp, gp, ...(v.ext ? [xp] : []), o.p.pts - st - ct * 2 - lp - gp - xp];
+          return h('tr', { class: o.i === v.winner ? 'win' : '' }, h('td', null, dot(o.i), ' ', o.p.name), ...cells.map(c => h('td', null, c ? String(c) : '·')), h('td', null, h('b', null, String(o.p.pts))));
+        })),
       h('button', { class: 'btn ghost', id: 'over-sums', onclick: () => sumsDialog(v) }, 'Četnost hodů'),
       h('button', { class: 'btn', id: 'over-menu', onclick: () => { closeModals(); S.leave(true); } }, 'Do nabídky')), { key: 'over' });
   }

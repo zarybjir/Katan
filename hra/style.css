@@ -516,3 +516,9 @@ body.minimal #hand .have b { font-size: 17px; }
 .sums-leg .leg-line { width: 16px; height: 2px; background: #2e2419; margin-left: 8px; }
 .sums-leg { gap: 4px 14px; } .sums-leg > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sums-leg .leg-bar, .sums-leg .leg-line { display: inline-block; margin-left: 0; }
+/* rozpis bodů na konci hry */
+.score { width: 100%; border-collapse: collapse; font-size: 13px; }
+.score th { font-weight: 600; font-size: 11px; color: var(--dim, #6e5c44); padding: 2px 2px 4px; text-align: center; }
+.score td { padding: 6px 2px; text-align: center; border-top: 1px solid rgba(120,90,50,.2); }
+.score td:first-child { text-align: left; white-space: nowrap; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+.score tr.win td { font-weight: 700; }

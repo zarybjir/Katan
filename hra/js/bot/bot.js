@@ -30,12 +30,17 @@ export function botAct(v, level, rnd) {
     const tr = v.trade;
     if (tr.from === me) {
       const yes = L.filter(a => a.t === 'confirm');
-      if (yes.length) return bestOf(yes, a => -v.players[a.with].pts);
+      // obchod jen s hráčem, který není těsně před vítězstvím; z ostatních s tím, kdo má nejméně bodů
+      const safe = yes.filter(a => v.players[a.with].pts < v.target - 2);
+      if (safe.length) return bestOf(safe, a => -v.players[a.with].pts);
+      if (yes.length) return { t: 'cancel' };
       const waiting = v.players.some((_, i) => i !== me && tr.resp[i] === undefined);
       return waiting ? null : { t: 'cancel' };
     }
     const can = L.some(a => a.t === 'respond' && a.ok);
-    if (!can || !cfg.trade || v.players[tr.from].pts >= v.target - 2) return { t: 'respond', ok: false };
+    const lead = Math.max(...v.players.map(q => q.pts)), fp = v.players[tr.from].pts;
+    // nepomáhá hráči těsně před vítězstvím; těžký bot ani vedoucímu hráči v závěru hry
+    if (!can || !cfg.trade || fp >= v.target - 2 || (cfg.block && fp === lead && fp >= v.target - 4 && fp > v.players[me].pts)) return { t: 'respond', ok: false };
     const g = myGoal();
     if (!g) return { t: 'respond', ok: false };
     const cost = COST[g], after = { ...hand };
@@ -101,10 +106,13 @@ export function botAct(v, level, rnd) {
     const cost = COST[g];
     const tr = L.filter(a => a.t === 'bank' && hand[a.give] - a.rate >= (cost[a.give] || 0) && hand[a.get] < (cost[a.get] || 0));
     if (tr.length) return bestOf(tr, a => -a.rate);
-    if (cfg.trade && v.offers === 0 && L.some(a => a.t === 'offer') && missing(hand, cost) === 1 && rnd() < BOT_OFFER) {
-      const want = RES.find(r => hand[r] < (cost[r] || 0));
-      const give = bestOf(RES.filter(r => hand[r] > (cost[r] || 0)), r => hand[r] - (cost[r] || 0));
-      if (want && give) return { t: 'offer', give: { [give]: 1 }, want: { [want]: 1 } };
+    // nabídka hráčům: chybí-li jedna surovina, nebo dvě při velkém přebytku; z velkého přebytku nabídne 2 za 1
+    const miss = missing(hand, cost), extra = r => hand[r] - (cost[r] || 0);
+    const most = Math.max(...RES.map(extra));
+    if (cfg.trade && v.offers === 0 && L.some(a => a.t === 'offer') && (miss === 1 || (miss === 2 && most >= 3)) && rnd() < (miss === 1 ? BOT_OFFER : BOT_OFFER / 2)) {
+      const want = bestOf(RES.filter(r => hand[r] < (cost[r] || 0)), r => (cost[r] || 0) - hand[r]);
+      const give = bestOf(RES.filter(r => extra(r) > 0), r => extra(r));
+      if (want && give) return { t: 'offer', give: { [give]: extra(give) >= 4 ? 2 : 1 }, want: { [want]: 1 } };
     }
   }
   return { t: 'end' };

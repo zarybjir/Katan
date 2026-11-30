@@ -320,6 +320,17 @@ test('bot: cesta mezi dvěma už napojenými vrcholy nemá hodnotu', () => {
   s.roads[e2] = 0; // obě strany hrany next jsou teď napojené
   ok(roadScore(view(s, 0), 0, next, spots) === 0, 'spojka dvou napojených vrcholů má mít nulu');
 });
+test('bot: neobchoduje s hráčem těsně před vítězstvím', () => {
+  const s = started(); s.turn = 1;
+  setHand(s, 0, { wood: 3, brick: 3, grain: 3, sheep: 3, stone: 3 }); setHand(s, 1, { wood: 2 });
+  s.trade = { from: 1, give: { wood: 1 }, want: { brick: 1 }, resp: {} };
+  const v = view(s, 0); v.players[1].pts = v.target - 1;
+  eq(botAct(v, 'mid', () => 0.5), { t: 'respond', ok: false });
+  // vlastní nabídka: přijal jen hráč před vítězstvím → zrušit
+  s.turn = 0; s.trade = { from: 0, give: { wood: 1 }, want: { brick: 1 }, resp: { 1: 'yes', 2: 'no' } };
+  const w = view(s, 0); w.players[1].pts = w.target - 1;
+  eq(botAct(w, 'mid', () => 0.5), { t: 'cancel' });
+});
 test('bot zahraje hlídku před hodem, když bouře stojí u jeho stavby', () => {
   const s = started();
   s.turn = 0; s.phase = 'roll'; s.played = false; s.players[0].cards = ['guard'];

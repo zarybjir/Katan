@@ -244,7 +244,9 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
 - Rozhodování je ohodnocení dovolených akcí, žádné prohledávání do hloubky, dokud to nebude
   potřeba. Úvodní rozmístění hodnotí výnos čísel a pestrost surovin. Střední a těžký bot zahraje
   hlídku už před hodem, když bouře stojí u jeho stavby.
-- Na obchodní nabídku bot odpoví vždy a hned. Nenabízí obchod opakovaně v jednom tahu.
+- Na obchodní nabídku bot odpoví vždy a hned. Nenabízí obchod opakovaně v jednom tahu. Neobchoduje s hráčem, kterému chybějí
+  nejvýš 2 body (ani nepotvrdí jeho přijetí); těžký bot v závěru ani s vedoucím hráčem. Nabízí, když mu chybí
+  1 surovina (nebo 2 při velkém přebytku); z přebytku 4 a víc nabídne 2 za 1.
 - Bot nesmí nikdy vrátit neplatnou akci ani skončit bez akce; test to hlídá na tisících her.
 
 ## Rozhraní
