@@ -260,7 +260,7 @@ export function createGame(root, S) {
     const c = v.sums || Array(13).fill(0), n = c.reduce((a, b) => a + b, 0), exp = k => n * (6 - Math.abs(7 - k)) / 36;
     const max = Math.max(1, ...c.slice(2), ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(exp));
     modal('Četnost hodů', h('div', { class: 'col' },
-      h('p', { class: 'dim' }, `Hodů: ${n}. Čárka = průměr.`),
+      h('p', { class: 'dim sums-leg' }, h('b', null, `Hodů: ${n}`), h('span', null, h('i', { class: 'leg-bar' }), 'padlo'), h('span', null, h('i', { class: 'leg-line' }), 'teoreticky pro dvě kostky')),
       h('div', { class: 'sums' }, [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(k => h('div', { class: 'sum-col' + (k === 6 || k === 8 ? ' hot' : '') },
         h('b', null, String(c[k])),
         h('div', { class: 'sum-bar' }, h('i', { style: `height:${c[k] / max * 100}%` }), h('u', { style: `bottom:${exp(k) / max * 100}%` })),

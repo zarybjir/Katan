@@ -511,3 +511,8 @@ body.minimal #hand .have b { font-size: 17px; }
 /* deník těsně nad řádkem nápovědy (na moři), v podrobném rozložení u spodního okraje mapy */
 #mid:has(> #hint) > #log { bottom: 50px; }
 #mid:not(:has(> #hint)) > #log { bottom: 6px; }
+.sums-leg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; }
+.sums-leg .leg-bar { width: 12px; height: 12px; border-radius: 2px; background: #6d8fa6; margin-left: 8px; }
+.sums-leg .leg-line { width: 16px; height: 2px; background: #2e2419; margin-left: 8px; }
+.sums-leg { gap: 4px 14px; } .sums-leg > span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sums-leg .leg-bar, .sums-leg .leg-line { display: inline-block; margin-left: 0; }
