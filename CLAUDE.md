@@ -120,7 +120,9 @@ Jedno rozhraní (`connect`, `send`, `onMessage`, `onClose`), čtyři implementac
 
 - **Místní síť:** hostitel spustí v aplikaci WebSocket server (Kotlin), ohlásí hru přes NSD
   (mDNS) a ukáže adresu. Klient hru najde v seznamu nebo zadá adresu. Funguje bez internetu.
-  QR kód zatím není.
+  Lobby hostitele ukazuje QR kód (`ui/qr.js`, vlastní generátor) s odkazem
+  `osadnici://join?a=<adresy v místní síti a kód hry, oddělené mezerou>`; Android odkaz otevře
+  v aplikaci (intent-filter, `pendingJoin()`, `AndroidCb.onJoin`) a `joinGame` zkouší adresy postupně.
 - **Internet:** telefon za mobilním operátorem nebo domácím routerem nepřijme příchozí spojení,
   takže WebSocket server přes internet nestačí. Proto WebRTC: data jdou přímo mezi zařízeními
   a hostitel zůstává serverem hry. K navázání spojení je ale potřeba krátká výměna adres
@@ -201,7 +203,8 @@ prohlížeč, WebView i Node v testech.
   - `LanServer.kt` – WebSocket server (knihovna `org.java-websocket`), jen přeposílá text mezi
     spojeními a WebView hostitele. **Nezná pravidla.**
   - `Bridge.kt` – `@JavascriptInterface`: `startServer`, `stopServer`, `send(id, text)`,
-    zpětná volání `onOpen/onMessage/onClose`, NSD ohlášení a hledání, místní IP adresa.
+    zpětná volání `onOpen/onMessage/onClose`, NSD ohlášení a hledání, místní IP adresa,
+    odkaz z QR kódu (`pendingJoin()`, `onJoin`).
   - Hostování běží ve foreground službě s oznámením, jinak Android server po zhasnutí
     obrazovky ukončí.
   - Klient se k `ws://` adrese v místní síti připojuje přes `Bridge` (`wsConnect`), ne přes

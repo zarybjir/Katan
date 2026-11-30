@@ -11,6 +11,7 @@ import { createHost } from '../js/net/host.js';
 import { createClient } from '../js/net/client.js';
 import { memPair } from '../js/net/transport-mem.js';
 import { newer } from '../js/update.js';
+import { qr } from '../js/ui/qr.js';
 import { SPIRAL, TERRAIN_SHARE, RES, PIECES, MAPSIZE, MAPS, COST, RULES, PROTO, bankSize, deckFor } from '../js/data.js';
 
 const tests = [];
@@ -748,6 +749,14 @@ test('síť: celá hra přes hostitele a uložení', () => {
 test('aktualizace: porovnání verzí', () => {
   for (const [a, b, e] of [['0.10', '0.9', true], ['v0.12', '0.11', true], ['0.11', '0.11', false], ['0.9', '0.10', false], ['1.0', '0.99', true], ['0.11.1', '0.11', true], ['0.11', '0.11.0', false]])
     eq(newer(a, b), e, `${a} proti ${b}:`);
+});
+
+test('QR kód: velikost podle délky, shoda s ověřeným vzorem', () => {
+  // vzor ověřený dekodérem (OpenCV); řádky jako binární čísla v base 36
+  const ref = '8tb0cf,4inxa9,6gy15p,6gm63h,6gmjbx,4ilvsx,8tz2pr,peyo,8b2thg,7u08g3,5x6553,1vcbxs,4e745d,6ex5mv,2rlg6b,15fzf5,8fx329,1kbyst,633kbz,3xmnyp,679xbm,pn2z,8u3l23,4jhv68,6h27zn,6gos73,6h5ajh,4jbmuy,8u0g3v';
+  eq(qr('osadnici://join?a=192.168.1.23%3A8765').map(r => parseInt(r.map(x => (x ? 1 : 0)).join(''), 2).toString(36)).join(','), ref, 'matice:');
+  for (const [n, size] of [[1, 21], [17, 21], [18, 25], [53, 29], [54, 33], [106, 37]]) eq(qr('x'.repeat(n)).length, size, `délka ${n}:`);
+  eq(qr('x'.repeat(107)), null, 'příliš dlouhý text:');
 });
 
 // ---------- běh ----------

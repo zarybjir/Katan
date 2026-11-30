@@ -1,6 +1,7 @@
 package cz.souostrovi.app
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
@@ -59,7 +60,21 @@ class MainActivity : Activity() {
 
         bridge = Bridge(this, webView)
         webView.addJavascriptInterface(bridge, "Android")
+        link(intent)
         webView.loadUrl(START_URL)
+    }
+
+    // ---------- odkaz z QR kódu ----------
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        link(intent)
+    }
+
+    private fun link(i: Intent?) {
+        val u = i?.data ?: return
+        if (u.scheme != "osadnici" || u.host != "join") return
+        val a = u.getQueryParameter("a")?.take(200) ?: return
+        bridge.joinLink(a)
     }
 
     // ---------- celá obrazovka ----------

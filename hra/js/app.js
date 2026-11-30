@@ -51,7 +51,7 @@ const A = {
   settings, saveSettings, lan: lanAvailable(), version: android ? android.version() : '',
   get hasSaved() { const s = store.get('so-host'); return !!(s && s.g && s.g.phase !== 'end' && s.g.bank && 'sheep' in s.g.bank); }, // hry ze starší verze se zahazují
   newGame: () => showSetup($screen, A, hostGame, menu),
-  join: joinScreen,
+  join: () => joinScreen(),
   update: () => checkUpdate(true),
   settingsDialog,
   anim: () => animDialog(settings.anim, saveSettings),
@@ -137,7 +137,7 @@ function netLines(s) {
 function drawLobby(s) {
   if (s.G || s.left) return;
   show(false);
-  showLobby($screen, s.lobby, { color: (pid, c) => s.client.color(pid, c), host: !!s.host, net: s.host && s.net ? netLines(s) : null, start: () => s.host.start(), leave: () => { if (s.host) store.del('so-host'); s.leave(); } });
+  showLobby($screen, s.lobby, { color: (pid, c) => s.client.color(pid, c), host: !!s.host, net: s.host && s.net ? netLines(s) : null, qr: s.host && s.net ? joinLink(s) : null, start: () => s.host.start(), leave: () => { if (s.host) store.del('so-host'); s.leave(); } });
 }
 
 // ---------- hostitel ----------
@@ -162,20 +162,41 @@ function openNet(s, H) {
 }
 
 // ---------- klient ----------
+// addr může být víc adres oddělených mezerou (odkaz z QR: místní síť, pak kód hry) – zkouší se postupně
 async function joinGame(addr) {
-  let conn;
-  if (/^[a-z]{5}$/i.test(addr)) {
-    const code = addr.toUpperCase();
-    conn = lanAvailable() ? await rtcConnect(code) : await tabsConnect(code).catch(() => rtcConnect(code));
-  } else conn = await lanConnect(addr);
-  settings.lastAddr = addr; saveSettings();
+  let conn, err;
+  for (const a of addr.split(/\s+/).filter(Boolean)) {
+    try { conn = await connectTo(a); settings.lastAddr = a; break; } catch (e) { err = e; }
+  }
+  if (!conn) throw err;
+  saveSettings();
   if (S) S.leave();
   S = session(conn, { name: settings.name || 'Hráč', token: settings.token }, null);
 }
-function joinScreen() {
+async function connectTo(addr) {
+  if (!/^[a-z]{5}$/i.test(addr)) return lanConnect(addr);
+  const code = addr.toUpperCase();
+  return lanAvailable() ? rtcConnect(code) : tabsConnect(code).catch(() => rtcConnect(code));
+}
+function joinScreen(auto) {
   let stop = () => {};
-  const onList = showJoin($screen, A, a => joinGame(a).then(() => stop()), () => { stop(); menu(); });
+  const onList = showJoin($screen, A, a => joinGame(a).then(() => stop()), () => { stop(); menu(); }, auto);
   stop = lanDiscover(onList);
+}
+// odkaz z QR kódu (Android: osadnici://join?a=…); rozehraná hra se kvůli němu neopouští
+function linkJoin() {
+  const a = android && window.Android.pendingJoin && window.Android.pendingJoin();
+  if (!a) return;
+  if (S && S.G) { toast('Pro připojení k jiné hře nejdřív opusťte rozehranou hru.'); return; }
+  if (S) S.leave();
+  closeModals(); joinScreen(a);
+}
+// obsah QR kódu v lobby hostitele: adresy v místní síti (nejvýš dvě) a kód hry, když je internet připojen
+function joinLink(s) {
+  const n = s.net, a = [];
+  if (n.lan) a.push(...n.lan.ips.slice(0, 2).map(ip => ip + ':' + n.lan.port));
+  if (n.rtc === 'ok' || n.tabs) a.push(s.host.code);
+  return a.length ? 'osadnici://join?a=' + encodeURIComponent(a.join(' ')) : null;
 }
 
 // tlačítko zpět v Androidu: zavře dialog, jinak nechá aplikaci rozhodnout
@@ -189,4 +210,5 @@ globalThis.onAndroidBack = () => {
 };
 globalThis.__so = { get S() { return S; } }; // pro testy v prohlížeči
 menu();
+if (android) { (globalThis.AndroidCb = globalThis.AndroidCb || {}).onJoin = linkJoin; linkJoin(); }
 if (android) setTimeout(() => { if (!S) checkUpdate(false); }, 1500); // nová verze se nabídne jen mimo hru

@@ -362,6 +362,18 @@ class Bridge(private val act: Activity, private val web: WebView) {
         return out.sortedBy { it.first }.map { it.second }
     }
 
+    // ---------- odkaz z QR kódu (osadnici://join?a=…) ----------
+    // Aktivita uloží adresu a ohlásí ji (AndroidCb.onJoin); hra si ji vyzvedne pendingJoin() – i při studeném startu.
+    @Volatile private var join: String? = null
+
+    fun joinLink(a: String) {
+        join = a
+        js("onJoin", "")
+    }
+
+    @JavascriptInterface
+    fun pendingJoin(): String = join.also { join = null } ?: ""
+
     @JavascriptInterface
     fun keepAwake(on: Boolean) {
         act.runOnUiThread {

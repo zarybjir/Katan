@@ -13,6 +13,8 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 - **Místní síť:** hostitel hru otevře, ostatní ji uvidí v seznamu nebo zadají adresu, kterou
   hostitel vidí v lobby. Funguje i bez internetu (stejná Wi-Fi nebo hotspot).
 - **Internet:** hostitel sdělí pětipísmenný kód hry, ostatní ho zadají v nabídce Připojit se.
+- **QR kód:** lobby hostitele ukazuje QR kód; po naskenování fotoaparátem se hra otevře
+  a připojí (nejdřív přes místní síť, jinak přes internet).
 - Odpojený nebo nečinný hráč je dočasně nahrazen botem a může se do hry vrátit.
 - Hostitel má rozehranou hru uloženou a může v ní pokračovat.
 

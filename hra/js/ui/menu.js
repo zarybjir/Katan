@@ -1,5 +1,6 @@
 // Obrazovky mimo hru: nabídka, založení hry, připojení, lobby.
 import { h, clear } from './dom.js';
+import { qrSvg } from './qr.js';
 import { NAME, COLORS, COLOR_NAME, BOT_LEVEL, RULES, MAPS, MAP_TEXT } from '../data.js';
 import { newGame } from '../core/state.js';
 import { createBoard } from './board.js';
@@ -71,7 +72,7 @@ export function showSetup(root, A, onStart, onBack) {
   draw();
 }
 
-export function showJoin(root, A, onJoin, onBack) {
+export function showJoin(root, A, onJoin, onBack, auto) {
   const addr = h('input', { id: 'j-addr', value: A.settings.lastAddr || '', placeholder: 'Kód hry nebo adresa', autocapitalize: 'characters', autocomplete: 'off' });
   const found = h('div', { class: 'col' });
   const status = h('p', { class: 'dim', id: 'j-status' });
@@ -82,6 +83,7 @@ export function showJoin(root, A, onJoin, onBack) {
     h('button', { class: 'btn', id: 'j-go', onclick: () => go(addr.value) }, 'Připojit'), status,
     h('button', { class: 'btn ghost', onclick: onBack }, 'Zpět'));
   if (A.lan) found.append(h('p', { class: 'dim' }, 'Hledání…'));
+  if (auto) { addr.value = auto; go(auto); }
   return list => {
     clear(found);
     if (!list.length) found.append(h('p', { class: 'dim' }, 'Žádná hra nenalezena.'));
@@ -89,10 +91,14 @@ export function showJoin(root, A, onJoin, onBack) {
   };
 }
 
+// QR kód s odkazem pro připojení (obsah od hostitele)
+function qrBox(link) { const d = h('div', { class: 'qr', id: 'qr' }); d.innerHTML = qrSvg(link, 168); return d; }
+
 // lobby: m = zpráva lobby, net = řádky s údaji o připojení (jen hostitel)
 export function showLobby(root, m, o) {
   screen(root, h('h2', null, o.host ? 'Hra čeká na hráče' : 'Čekání na spuštění hry'),
-    o.net && h('div', { class: 'net', id: 'net' }, o.net.map(l => h('p', null, l))),
+    o.net && h('div', { class: 'net', id: 'net' }, o.net.map(l => h('p', null, l)),
+      o.qr && qrBox(o.qr), o.qr && h('p', { class: 'dim' }, 'Naskenujte fotoaparátem telefonu s nainstalovanou hrou.')),
     m.seats.map((s, i) => h('div', { class: 'seat' + (m.you.includes(i) ? ' wrap' : '') }, h('span', { class: 'pdot big', style: `background:${COLORS[s.color ?? i]}` }),
       h('span', { class: 'grow' }, s.kind === 'bot' ? `${s.name} (bot, ${BOT_LEVEL[s.level]})` : s.kind === 'open' ? (s.taken ? s.name : 'volné místo') : s.name),
       m.you.includes(i) && h('span', { class: 'dim' }, 'toto zařízení'), s.kind === 'open' && s.taken && h('span', { class: 'dim' }, 'připojeno'),

@@ -522,3 +522,7 @@ body.minimal #hand .have b { font-size: 17px; }
 .score td { padding: 6px 2px; text-align: center; border-top: 1px solid rgba(120,90,50,.2); }
 .score td:first-child { text-align: left; white-space: nowrap; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
 .score tr.win td { font-weight: 700; }
+
+/* QR kód v lobby hostitele */
+.net .qr { align-self: center; line-height: 0; margin-top: 6px; border-radius: 6px; overflow: hidden; }
+.net .qr svg { display: block; }
