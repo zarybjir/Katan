@@ -35,6 +35,15 @@ export function vertexScore(v, id, w, have) {
   return s;
 }
 
+// výhled pro úvodní osadu: nejlepší volné místo o dvě hrany dál (dosažitelné dvěma cestami)
+export function reachScore(v, id, w) {
+  const g = graph(v.map.hexes), near = new Set([id, ...g.V[id].adj]), spots = new Set(openSpots(v));
+  let best = 0;
+  for (const a of g.V[id].adj) for (const b of g.V[a].adj)
+    if (!near.has(b) && spots.has(b) && !g.V[b].adj.includes(id)) best = Math.max(best, vertexScore(v, b, w, null));
+  return best;
+}
+
 // volné vrcholy, kde by šla postavit osada (bez ohledu na cesty)
 export function openSpots(v) {
   const g = graph(v.map.hexes);

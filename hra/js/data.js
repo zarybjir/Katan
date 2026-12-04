@@ -88,15 +88,17 @@ export const BOT_NAMES = ['Alba', 'Bruno', 'Cyril', 'Dora', 'Emil', 'Flora'];
 export const BOT_LEVEL = { easy: 'lehký', mid: 'střední', hard: 'těžký' };
 // váhy rozhodování botů: noise = náhodný šum v ohodnocení, trade = obchoduje, block = cílí bouří na vedoucího
 export const BOT = {
-  easy: { noise: 0.6, trade: false, block: false, plan: false },
-  mid: { noise: 0.15, trade: true, block: false, plan: true },
-  hard: { noise: 0.03, trade: true, block: true, plan: true },
+  // dump: směna s bankou před hrozícím odhozením; save: šetří kámen a obilí na město místo výprav;
+  // expand: při úvodním rozmístění počítá i místa pro další osady v dosahu (0 = ne)
+  easy: { noise: 0.6, trade: false, block: false, plan: false, dump: false, save: false, expand: 0 },
+  mid: { noise: 0.15, trade: true, block: false, plan: true, dump: true, save: false, expand: 0 },
+  hard: { noise: 0.03, trade: true, block: true, plan: true, dump: true, save: true, expand: 1 },
 };
 
 // přednost cílů bota: o kolik chybějících karet smí být stavba dál než levnější možnost
 export const BOT_BIAS = { city: 1.5, settle: 1.5, road: 0.5, card: 0 };
 // váhy rozhodování botů (ladí se simulací her: node hra/tests/tune.js)
-export const BOT_W = { buyHand: 6, roadHand: 7, newRes: 2, sameRes: 0.8, port3: 1, port2: 1.5, planDepth: 4 };
+export const BOT_W = { buyHand: 6, roadHand: 7, newRes: 2, sameRes: 0.8, port3: 1, port2: 1.5, planDepth: 4, expand: 0.15 };
 export const BOT_OFFER = 0.2; // šance, že bot v tahu podá nabídku, když mu chybí jedna surovina
 
 // ---------- síť ----------

@@ -1,9 +1,9 @@
 // Bot: (pohled, obtížnost, rnd) → akce. Vybírá jen z pohled.legal, nevidí cizí karty.
 // Vrací null jen tehdy, když čeká na odpovědi na vlastní nabídku obchodu.
 import { graph } from '../core/hex.js';
-import { RES, TERRAIN, PIPS, COST, BOT, BOT_OFFER, BOT_W } from '../data.js';
+import { RES, TERRAIN, PIPS, COST, BOT, BOT_OFFER, BOT_W, RULES } from '../data.js';
 import { extBot } from '../ext/straze-bot.js'; // rozšíření
-import { resWeights, myRes, vertexScore, openSpots, roadScore, roadPlan, missing, goal } from './eval.js';
+import { resWeights, myRes, vertexScore, reachScore, openSpots, roadScore, roadPlan, missing, goal } from './eval.js';
 
 export function botAct(v, level, rnd) {
   const L = v.legal, me = v.you, cfg = BOT[level] || BOT.mid;
@@ -52,7 +52,7 @@ export function botAct(v, level, rnd) {
   }
   // ---------- úvodní rozmístění ----------
   if (v.phase === 'setup') {
-    if (first.kind === 'settle') return bestOf(L, a => vertexScore(v, a.at, w, have));
+    if (first.kind === 'settle') return bestOf(L, a => vertexScore(v, a.at, w, have) + (cfg.expand ? cfg.expand * BOT_W.expand * reachScore(v, a.at, w) : 0));
     const sp = spotMap();
     return bestOf(L, a => roadScore(v, me, a.at, sp, w, have));
   }
@@ -105,12 +105,23 @@ export function botAct(v, level, rnd) {
     if (b && plan.score(b.at) > 0) return b;
     if (chase) return bestOf(road, a => roadScore(v, me, a.at, spotMap(), w, have));
   }
+  // šetření na město: z přebytku (karta mimo cenu města) směna s bankou za chybějící kámen nebo obilí
+  if (cfg.save && g === 'card' && missing(hand, COST.city) <= 2 && pl.left.city > 0 && Object.values(v.bld).some(b => b.p === me && !b.c)) {
+    const c = COST.city, st = L.filter(a => a.t === 'bank' && c[a.get] && hand[a.get] < c[a.get] && !c[a.give] && hand[a.give] >= a.rate);
+    if (st.length) return bestOf(st, a => -a.rate + hand[a.give] * 0.1);
+  }
   if (L.some(a => a.t === 'buy') && (g === 'card' || pl.handN >= BOT_W.buyHand)) return { t: 'buy' };
   // směna s bankou, když přiblíží cíl a nesáhne na potřebné suroviny
   if (g) {
     const cost = COST[g];
     const tr = L.filter(a => a.t === 'bank' && hand[a.give] - a.rate >= (cost[a.give] || 0) && hand[a.get] < (cost[a.get] || 0));
     if (tr.length) return bestOf(tr, a => -a.rate);
+    // před hrozícím odhozením (hlídka) směna z největšího přebytku za to, co k cíli chybí nejvíc
+    if (cfg.dump && pl.handN > RULES.discardOver) {
+      const need = r => (cost[r] || 0) - hand[r], over = r => hand[r] - (cost[r] || 0);
+      const dt = L.filter(a => a.t === 'bank' && over(a.give) >= a.rate - 1 && a.give !== a.get);
+      if (dt.length) return bestOf(dt, a => over(a.give) - a.rate + 2 * need(a.get) - hand[a.get] * 0.1);
+    }
     // nabídka hráčům: chybí-li jedna surovina, nebo dvě při velkém přebytku; z velkého přebytku nabídne 2 za 1
     const miss = missing(hand, cost), extra = r => hand[r] - (cost[r] || 0);
     const most = Math.max(...RES.map(extra));

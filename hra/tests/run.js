@@ -6,7 +6,7 @@ import { apply, legal, roadSpots, settleSpots, rate } from '../js/core/rules.js'
 import { points, roadLen, updateBonus } from '../js/core/score.js';
 import { next } from '../js/core/rng.js';
 import { botAct } from '../js/bot/bot.js';
-import { roadScore } from '../js/bot/eval.js';
+import { roadScore, roadPlan, reachScore, openSpots, vertexScore, resWeights } from '../js/bot/eval.js';
 import { createHost } from '../js/net/host.js';
 import { createClient } from '../js/net/client.js';
 import { memPair } from '../js/net/transport-mem.js';
@@ -331,6 +331,42 @@ test('bot: neobchoduje s hráčem těsně před vítězstvím', () => {
   s.turn = 0; s.trade = { from: 0, give: { wood: 1 }, want: { brick: 1 }, resp: { 1: 'yes', 2: 'no' } };
   const w = view(s, 0); w.players[1].pts = w.target - 1;
   eq(botAct(w, 'mid', () => 0.5), { t: 'cancel' });
+});
+test('bot: plán cest drží jeden cíl a cesta se k němu přibližuje', () => {
+  const s = started(), v = view(s, 0), w = resWeights(v, true);
+  const spots = new Map(openSpots(v).map(id => [id, vertexScore(v, id, w, null)]));
+  const plan = roadPlan(v, 0, spots);
+  ok(plan.target, 'má cíl');
+  const g = graph(s.map.hexes);
+  ok(!g.V[plan.target].edges.some(e => s.roads[e] === 0), 'cíl ještě není napojený');
+  const road = legal(s, 0).length, cand = roadSpots(s, 0), best = cand.reduce((a, e) => (plan.score(e) > plan.score(a) ? e : a), cand[0]);
+  ok(plan.score(best) > 0, 'některá cesta se k cíli přibližuje');
+  s.roads[best] = 0; // po postavení zůstává stejný cíl
+  const v2 = view(s, 0), sp2 = new Map(openSpots(v2).map(id => [id, vertexScore(v2, id, w, null)]));
+  const p2 = roadPlan(v2, 0, sp2);
+  ok(p2.target === plan.target || g.V[plan.target].edges.some(e => s.roads[e] === 0), 'cíl se nemění, dokud k němu cesta nevede');
+});
+test('bot: před hrozícím odhozením mění s bankou (od střední obtížnosti)', () => {
+  const s = started(); s.turn = 0; s.phase = 'main';
+  s.players[0].left.road = 0; s.players[0].left.settle = 0;
+  setHand(s, 0, { sheep: 4, wood: 3, brick: 2 }); // bez hrozby by ovci nechal na výpravu
+  eq(botAct(view(s, 0), 'mid', () => 0.99).give, 'sheep');
+  ok(botAct(view(s, 0), 'easy', () => 0.99).t !== 'bank', 'lehký bot nemění');
+});
+test('bot: těžký bot místo výpravy mění přebytek za suroviny na město', () => {
+  const s = started(); s.turn = 0; s.phase = 'main';
+  s.players[0].left.road = 0; s.players[0].left.settle = 0;
+  setHand(s, 0, { stone: 1, grain: 2, sheep: 1, wood: 4 });
+  const a = botAct(view(s, 0), 'hard', () => 0.99);
+  eq([a.t, a.give, a.get], ['bank', 'wood', 'stone']);
+  eq(botAct(view(s, 0), 'mid', () => 0.99).t, 'buy');
+});
+test('bot: výhled úvodní osady počítá volné místo o dvě hrany dál', () => {
+  const s = newGame({ seed: 7, names: ['a', 'b', 'c'] }), v = view(s, 0), w = resWeights(v, true), g = graph(s.map.hexes);
+  const id = Object.keys(g.V).find(x => g.V[x].hex.length === 3);
+  ok(reachScore(v, id, w) > 0, 'na prázdné mapě je v dosahu místo');
+  for (const a of g.V[id].adj) for (const b of g.V[a].adj) if (b !== id) s.bld[b] = { p: 1, c: 0 }; // obsazené okolí
+  eq(reachScore(view(s, 0), id, w), 0);
 });
 test('bot zahraje hlídku před hodem, když bouře stojí u jeho stavby', () => {
   const s = started();

@@ -248,7 +248,9 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
   potřeba. Úvodní rozmístění hodnotí výnos čísel a pestrost surovin. Cesty staví podle plánu (`roadPlan` v `eval.js`):
   jeden cíl – nejlepší volné místo, kam ještě nevede, děleno počtem chybějících cest – a cesta, která se k němu přiblíží;
   když už má kam postavit osadu, cesty nestaví (kromě honby za nejdelší cestou). Váhy jsou `BOT_W` a `BOT_BIAS`
-  v `data.js`, ladí je `node hra/tests/tune.js` (varianta hraje proti výchozím vahám). Střední a těžký bot zahraje
+  v `data.js`, ladí je `node hra/tests/tune.js` (varianta hraje proti výchozím vahám). Obtížnosti (`BOT` v `data.js`):
+  lehký bez plánu a obchodu; střední a těžký mění s bankou před hrozícím odhozením (`dump`); těžký navíc
+  místo výpravy mění přebytek za kámen a obilí na město (`save`) a u úvodní osady počítá místa v dosahu (`expand`). Střední a těžký bot zahraje
   hlídku už před hodem, když bouře stojí u jeho stavby.
 - Na obchodní nabídku bot odpoví vždy a hned. Nenabízí obchod opakovaně v jednom tahu. Neobchoduje s hráčem, kterému chybějí
   nejvýš 2 body (ani nepotvrdí jeho přijetí); těžký bot v závěru ani s vedoucím hráčem. Nabízí, když mu chybí
