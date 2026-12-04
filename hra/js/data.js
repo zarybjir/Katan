@@ -95,6 +95,8 @@ export const BOT = {
 
 // přednost cílů bota: o kolik chybějících karet smí být stavba dál než levnější možnost
 export const BOT_BIAS = { city: 1.5, settle: 1.5, road: 0.5, card: 0 };
+// váhy rozhodování botů (ladí se simulací her: node hra/tests/tune.js)
+export const BOT_W = { buyHand: 6, roadHand: 7, newRes: 2, sameRes: 0.8, port3: 1, port2: 1.5, planDepth: 4 };
 export const BOT_OFFER = 0.2; // šance, že bot v tahu podá nabídku, když mu chybí jedna surovina
 
 // ---------- síť ----------

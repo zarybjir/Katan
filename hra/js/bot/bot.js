@@ -1,9 +1,9 @@
 // Bot: (pohled, obtížnost, rnd) → akce. Vybírá jen z pohled.legal, nevidí cizí karty.
 // Vrací null jen tehdy, když čeká na odpovědi na vlastní nabídku obchodu.
 import { graph } from '../core/hex.js';
-import { RES, TERRAIN, PIPS, COST, BOT, BOT_OFFER } from '../data.js';
+import { RES, TERRAIN, PIPS, COST, BOT, BOT_OFFER, BOT_W } from '../data.js';
 import { extBot } from '../ext/straze-bot.js'; // rozšíření
-import { resWeights, myRes, vertexScore, openSpots, roadScore, missing, goal } from './eval.js';
+import { resWeights, myRes, vertexScore, openSpots, roadScore, roadPlan, missing, goal } from './eval.js';
 
 export function botAct(v, level, rnd) {
   const L = v.legal, me = v.you, cfg = BOT[level] || BOT.mid;
@@ -78,7 +78,10 @@ export function botAct(v, level, rnd) {
     });
   }
   // ---------- hlavní fáze ----------
-  if (first.free) { const sp = spotMap(); return bestOf(L, a => roadScore(v, me, a.at, sp, w, have)); }
+  if (first.free) { // cesty zdarma: k cíli plánu, bez cíle podle nejbližšího místa
+    const sp = spotMap(), plan = roadPlan(v, me, sp), b = plan.target && bestOf(L, a => plan.score(a.at));
+    return b && plan.score(b.at) > 0 ? b : bestOf(L, a => roadScore(v, me, a.at, sp, w, have));
+  }
   if (level === 'easy' && rnd() < 0.12) return { t: 'end' };
   const play = c => L.find(a => a.t === 'play' && a.card === c);
   if (play('guard')) return play('guard');
@@ -95,12 +98,14 @@ export function botAct(v, level, rnd) {
     if (missing(h, COST[g]) === 0 || pl.handN <= 3) return b;
   }
   const others = v.longLen.filter((_, i) => i !== me), chase = v.longLen[me] >= 4 && v.long !== me && v.longLen[me] + 1 >= Math.max(0, ...others);
-  if (road.length && (g === 'road' || pl.handN >= 7 || chase)) {
-    const sp = spotMap(), b = bestOf(road, a => cfg.plan ? roadScore(v, me, a.at, sp, w, have) + 0.01 : rnd());
-    // cesta, která nevede k žádnému místu pro osadu, jen při honbě za nejdelší cestou
-    if (!cfg.plan || chase || roadScore(v, me, b.at, sp, w, have) > 0) return b;
+  // cesta jen k cíli plánu (bez větvení); kvůli přebytku karet jen tehdy, když ještě nemá kam postavit osadu
+  if (road.length && (g === 'road' || chase || (pl.handN >= BOT_W.roadHand && !spotReady()))) {
+    if (!cfg.plan) return bestOf(road, () => rnd());
+    const plan = roadPlan(v, me, spotMap()), b = plan.target && bestOf(road, a => plan.score(a.at));
+    if (b && plan.score(b.at) > 0) return b;
+    if (chase) return bestOf(road, a => roadScore(v, me, a.at, spotMap(), w, have));
   }
-  if (L.some(a => a.t === 'buy') && (g === 'card' || pl.handN >= 6)) return { t: 'buy' };
+  if (L.some(a => a.t === 'buy') && (g === 'card' || pl.handN >= BOT_W.buyHand)) return { t: 'buy' };
   // směna s bankou, když přiblíží cíl a nesáhne na potřebné suroviny
   if (g) {
     const cost = COST[g];
@@ -117,11 +122,12 @@ export function botAct(v, level, rnd) {
   }
   return { t: 'end' };
 
+  // volné místo pro osadu, kam už vede vlastní cesta
+  function spotReady() { const gr = graph(v.map.hexes); return openSpots(v).some(id => gr.V[id].edges.some(e => v.roads[e] === me)); }
   function myGoal() {
-    const gr = graph(v.map.hexes);
     const mineV = Object.keys(v.bld).filter(id => v.bld[id].p === me);
     const hasCity = mineV.some(id => !v.bld[id].c);
-    const hasSettle = openSpots(v).some(id => gr.V[id].edges.some(e => v.roads[e] === me));
+    const hasSettle = spotReady();
     const hasRoad = Object.keys(v.roads).some(e => v.roads[e] === me);
     return goal(v, me, hasSettle, hasCity, hasRoad);
   }

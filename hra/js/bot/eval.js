@@ -1,6 +1,6 @@
 // Ohodnocení pozic pro boty. Pracuje nad pohledem hráče (ne nad stavem).
 import { graph } from '../core/hex.js';
-import { RES, TERRAIN, PIPS, COST, BOT_BIAS } from '../data.js';
+import { RES, TERRAIN, PIPS, COST, BOT_BIAS, BOT_W } from '../data.js';
 
 // váhy surovin podle vzácnosti na mapě
 export function resWeights(v, plan) {
@@ -29,9 +29,9 @@ export function vertexScore(v, id, w, have) {
     const hx = v.map.hexes[h], r = TERRAIN[hx.t];
     if (!r) continue;
     s += (PIPS[hx.n] || 0) * w[r];
-    if (!seen.has(r)) { seen.add(r); s += have && !have[r] ? 2 : 0.8; }
+    if (!seen.has(r)) { seen.add(r); s += have && !have[r] ? BOT_W.newRes : BOT_W.sameRes; }
   }
-  for (const pt of v.map.ports) { const e = g.E[pt.e]; if (e.a === id || e.b === id) s += pt.type === 'any' ? 1 : 1.5; }
+  for (const pt of v.map.ports) { const e = g.E[pt.e]; if (e.a === id || e.b === id) s += pt.type === 'any' ? BOT_W.port3 : BOT_W.port2; }
   return s;
 }
 
@@ -63,6 +63,33 @@ export function roadScore(v, p, e, spots, w, have) {
     }
   }
   return best;
+}
+
+// plán cest: jeden cíl (nejlepší volné místo pro osadu, kam ještě nevede vlastní cesta, hodnota / (1 + počet
+// chybějících cest)) a ohodnocení cesty podle toho, jak se novým koncem k cíli přiblíží. Díky jednomu cíli se síť
+// nevětví; cíl se v dalším tahu vybere stejně, dokud ho nikdo nezabere.
+export function roadPlan(v, p, spots, depth = BOT_W.planDepth) {
+  const g = graph(v.map.hexes);
+  const foe = x => v.bld[x] && v.bld[x].p !== p;
+  const free = (x, y) => { const id = x < y ? x + '|' + y : y + '|' + x; return v.roads[id] === undefined || v.roads[id] === p; };
+  const bfs = src => {
+    const d = new Map(src.map(x => [x, 0])), q = [...src];
+    while (q.length) {
+      const x = q.shift(), k = d.get(x);
+      if (k >= depth || (foe(x) && k > 0)) continue;
+      for (const y of g.V[x].adj) if (!d.has(y) && free(x, y)) { d.set(y, k + 1); q.push(y); }
+    }
+    return d;
+  };
+  const net = Object.keys(g.V).filter(x => !foe(x) && ((v.bld[x] && v.bld[x].p === p) || g.V[x].edges.some(e => v.roads[e] === p)));
+  const dn = bfs(net);
+  let target = null, bs = 0;
+  for (const [x, val] of spots) { const d = dn.get(x); if (d > 0 && val / (1 + d) > bs) { bs = val / (1 + d); target = x; } }
+  if (!target) return { target: null, score: () => 0 };
+  const dt = bfs([target]);
+  // nový konec cesty (vrchol, který ještě není v síti); čím blíž k cíli, tím lépe, mimo cestu k cíli 0
+  const inNet = new Set(net);
+  return { target, score: e => { const ed = g.E[e], x = inNet.has(ed.a) ? ed.b : ed.a, d = dt.get(x); return d === undefined || d >= dn.get(target) ? 0 : 10 - d; } };
 }
 
 export const missing = (hand, cost) => RES.reduce((a, r) => a + Math.max(0, (cost[r] || 0) - (hand[r] || 0)), 0);

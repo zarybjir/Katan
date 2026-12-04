@@ -245,7 +245,10 @@ kupecký 3:1, stavitelský levnější cesta, učenecký levnější první výp
 - Bot je funkce `(pohled, seed) → akce`. Dostává **pohled**, ne stav – nevidí cizí karty.
 - Běží u hostitele, se zpožděním kvůli čitelnosti (nastavitelné, v testech nulové).
 - Rozhodování je ohodnocení dovolených akcí, žádné prohledávání do hloubky, dokud to nebude
-  potřeba. Úvodní rozmístění hodnotí výnos čísel a pestrost surovin. Střední a těžký bot zahraje
+  potřeba. Úvodní rozmístění hodnotí výnos čísel a pestrost surovin. Cesty staví podle plánu (`roadPlan` v `eval.js`):
+  jeden cíl – nejlepší volné místo, kam ještě nevede, děleno počtem chybějících cest – a cesta, která se k němu přiblíží;
+  když už má kam postavit osadu, cesty nestaví (kromě honby za nejdelší cestou). Váhy jsou `BOT_W` a `BOT_BIAS`
+  v `data.js`, ladí je `node hra/tests/tune.js` (varianta hraje proti výchozím vahám). Střední a těžký bot zahraje
   hlídku už před hodem, když bouře stojí u jeho stavby.
 - Na obchodní nabídku bot odpoví vždy a hned. Nenabízí obchod opakovaně v jednom tahu. Neobchoduje s hráčem, kterému chybějí
   nejvýš 2 body (ani nepotvrdí jeho přijetí); těžký bot v závěru ani s vedoucím hráčem. Nabízí, když mu chybí
