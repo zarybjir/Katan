@@ -1,6 +1,6 @@
 // Tabulky hry. Čísla se ladí tady, ne v kódu.
 export const NAME = 'Osadníci';
-export const PROTO = 15;
+export const PROTO = 16;
 
 // ---------- suroviny a dílky ----------
 export const RES = ['wood', 'stone', 'grain', 'sheep', 'brick'];
@@ -61,6 +61,8 @@ export const PIPS = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 8: 5, 9: 4, 10: 3, 11: 2, 12
 
 // ---------- pravidla ----------
 export const RULES = {
+  luck: 100,        // míra náhody kostek v %: 100 = skutečné kostky, méně = vyrovnávání odchylek od teorie
+  luckK: 1,         // síla vyrovnávání při míře 0 (váha součtu × (1 + k × (čekaný − skutečný počet)))
   target: 10,        // výchozí cílový počet bodů
   discardOver: 8,    // při hlídce (7) odhazuje, kdo má víc karet
   stormFrom: 4,      // 7 přivolá hlídku až od tohoto kola, dřív nic nedělá

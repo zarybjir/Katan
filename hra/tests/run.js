@@ -2,9 +2,9 @@
 import { graph, corners } from '../js/core/hex.js';
 import { genMap, quality, spiral } from '../js/core/mapgen.js';
 import { newGame, view, total, eventsFor } from '../js/core/state.js';
-import { apply, legal, roadSpots, settleSpots, rate } from '../js/core/rules.js';
+import { apply, legal, roadSpots, settleSpots, rate, dice } from '../js/core/rules.js';
 import { points, roadLen, updateBonus } from '../js/core/score.js';
-import { next } from '../js/core/rng.js';
+import { next, rint } from '../js/core/rng.js';
 import { botAct } from '../js/bot/bot.js';
 import { roadScore, roadPlan, reachScore, openSpots, vertexScore, resWeights } from '../js/bot/eval.js';
 import { createHost } from '../js/net/host.js';
@@ -379,6 +379,23 @@ test('bot zahraje hlídku před hodem, když bouře stojí u jeho stavby', () =>
   s.storm = s.map.hexes.findIndex((_, i) => g.hv[i].includes(own));
   eq(botAct(view(s, 0), 'easy', () => 0.5).t, 'roll');
 });
+test('náhoda kostek: 100 % jsou skutečné kostky, méně vyrovnává odchylky', () => {
+  eq(newGame({ seed: 1, names: names(3) }).luck, 100);
+  const a = { rng: 99, luck: 100 }, b = { rng: 99 };
+  for (let i = 0; i < 50; i++) eq(dice(a), [1 + rint(b, 6), 1 + rint(b, 6)]); // výchozí hod beze změny
+  const ways = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1], dev = luck => {
+    let d = 0;
+    for (let g = 0; g < 200; g++) {
+      const s = { rng: g + 1, luck, sums: Array(13).fill(0) };
+      for (let i = 0; i < 72; i++) { const x = dice(s); ok(x[0] >= 1 && x[0] <= 6 && x[1] >= 1 && x[1] <= 6, 'kostka 1–6'); s.sums[x[0] + x[1]]++; }
+      d += s.sums.reduce((a, c, t) => a + Math.abs(c - ways[t] * 2), 0);
+    }
+    return d / 200;
+  };
+  const d100 = dev(100), d50 = dev(50), d0 = dev(0);
+  ok(d0 < d50 && d50 < d100, `odchylka klesá s mírou náhody: ${d100} / ${d50} / ${d0}`);
+  ok(d0 < d100 / 2, 'při 0 % je odchylka nejvýš poloviční');
+});
 test('hlídka jde zahrát i před hodem, pak se hází', () => {
   const s = started();
   s.turn = 0; s.phase = 'roll'; s.played = false; s.players[0].cards = ['guard', 'supply'];
@@ -654,6 +671,14 @@ function room(seats, extra = {}) {
   };
   return { H, join, saved, now: () => t, time: d => { t += d * 1000; } };
 }
+test('síť: míra náhody z nastavení hry dojde do lobby, hry i uložení', () => {
+  const r = room([{ kind: 'local', name: 'Host' }, { kind: 'bot', level: 'mid' }], { luck: 25 });
+  const loc = r.join(null, true);
+  eq(loc.log.lobby[0].luck, 25);
+  r.H.start();
+  eq(r.H.g.luck, 25);
+  eq(room([{ kind: 'local', name: 'Host' }, { kind: 'bot', level: 'mid' }]).H.luck, 100);
+});
 test('síť: připojení, lobby, start, pohledy', () => {
   const r = room([{ kind: 'local', name: 'Host' }, { kind: 'open' }, { kind: 'bot', level: 'mid' }]);
   const loc = r.join(null, true);

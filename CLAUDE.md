@@ -52,6 +52,9 @@ Každou změnu poměřuj těmito body.
   3:1 (`PORTS_ANY`, 4) přednostně na hranách, kde oba vrcholy sousedí jen s jedním dílkem.
   Přístavy nesmí sousedit (ani společný, ani sousední vrchol): rozmisťují se rovnoměrně po nejdelším
   cyklu pobřeží a ze všech posunů se vybere nejlepší; test to hlídá na 1000 mapách každého typu.
+- **Míra náhody kostek** (posuvník v nastavení nové hry, `s.luck`, výchozí `RULES.luck` = 100 %): 100 % skutečné kostky;
+  méně = součet se losuje s vahou teoretické šance × (1 + k × (čekaný − skutečný počet podle `s.sums`)), `dice()` v `rules.js`,
+  síla `RULES.luckK`. Hostitel ji pošle v lobby a uloží s hrou.
 - **Tah:** hod dvěma kostkami → dílky s tím číslem dají surovinu sousedním osadám (1) a městům (2)
   → obchod a stavba v libovolném pořadí → konec tahu.
 - **Stavby:** cesta na hraně, osada na vrcholu (ne vedle jiné osady, napojená na vlastní cestu),

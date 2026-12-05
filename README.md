@@ -15,6 +15,8 @@ získá cílový počet bodů. Android aplikace; server hry běží na zařízen
 - **Internet:** hostitel sdělí pětipísmenný kód hry, ostatní ho zadají v nabídce Připojit se.
 - **QR kód:** lobby hostitele ukazuje QR kód; po naskenování fotoaparátem se hra otevře
   a připojí (nejdřív přes místní síť, jinak přes internet).
+- Míra náhody kostek v nastavení nové hry: 100 % jsou skutečné kostky, nižší hodnota vyrovnává odchylky
+  od teoretického rozložení (málo pravděpodobná čísla pak padají méně často navíc).
 - Odpojený nebo nečinný hráč je dočasně nahrazen botem a může se do hry vrátit.
 - Hostitel má rozehranou hru uloženou a může v ní pokračovat.
 

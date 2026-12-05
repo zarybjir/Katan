@@ -1,6 +1,6 @@
 // Pravidla: legal(stav, hráč) vrací dovolené akce, apply(stav, hráč, akce) akci provede.
 import { graph } from './hex.js';
-import { rint } from './rng.js';
+import { rint, next } from './rng.js';
 import { points, updateBonus } from './score.js';
 import { RES, TERRAIN, COST, RULES } from '../data.js';
 import * as X from '../ext/straze.js'; // rozšíření
@@ -64,6 +64,23 @@ export function victims(s, p, hex) {
 
 // ---------- dovolené akce ----------
 // Akce {t:'discard', n} a {t:'offer'} jsou šablony: obsah (res / give, want) doplní hráč.
+// ---------- hod ----------
+// Při míře náhody 100 % (výchozí) skutečné kostky. Méně = součet se losuje s vahou teoretické šance
+// × (1 + k × (čekaný − skutečný počet dosavadních hodů)): co padalo málo, má větší šanci, co často, menší.
+// K vybranému součtu se vylosuje dvojice kostek, která ho dá.
+const WAYS = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+export function dice(s) {
+  const luck = s.luck ?? RULES.luck;
+  if (luck >= 100) return [1 + rint(s, 6), 1 + rint(s, 6)];
+  const c = s.sums || [], n = c.reduce((a, x) => a + (x || 0), 0), k = RULES.luckK * (100 - luck) / 100;
+  const w = WAYS.map((ways, t) => (ways ? ways / 36 * Math.max(0.02, 1 + k * (ways / 36 * n - (c[t] || 0))) : 0));
+  let r = next(s) * w.reduce((a, x) => a + x, 0), sum = 2;
+  while (sum < 12 && r >= w[sum]) r -= w[sum++];
+  const pairs = [];
+  for (let a = 1; a <= 6; a++) if (sum - a >= 1 && sum - a <= 6) pairs.push([a, sum - a]);
+  return pairs[rint(s, pairs.length)];
+}
+
 export function legal(s, p) {
   const out = [], pl = s.players[p];
   if (!pl || s.phase === 'end') return out;
@@ -160,7 +177,7 @@ export function apply(s, p, a) {
     }
     case 'roll': {
       if (!has(x => x.t === 'roll')) return fail('teď nelze házet');
-      const d = [1 + rint(s, 6), 1 + rint(s, 6)], sum = d[0] + d[1];
+      const d = dice(s), sum = d[0] + d[1];
       s.rolled = d; ev.push({ e: 'roll', p, d });
       (s.sums || (s.sums = Array(13).fill(0)))[sum]++; // četnost součtů pro přehled na konci hry
       if (sum === 7 && Math.floor(s.turnNo / s.players.length) + 1 < RULES.stormFrom) { ev.push({ e: 'seven', p, calm: true }); s.phase = 'main'; } // první kola bez hlídky
